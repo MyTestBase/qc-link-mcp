@@ -1,0 +1,106 @@
+name: sdd-checks
+
+# Repo-local SDD checks. Every path below is repo-relative, so this file is byte-identical in
+# qc-link-backend and qc-link-frontend.
+#
+# This workflow NEVER touches the PR body. The org-shared auto-pr.yaml (which delegates to
+# innago-property-management/Oui-DELIVER) owns the body; this one only posts a sticky comment.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      # The validator's own test suite. Without this, a future edit that silently kills a check
+      # leaves CI green, because validating a well-formed feature exercises none of the failure
+      # paths. Runs on every PR, feature folder or not.
+      - name: Run the validator fixture suite
+        run: bash .specify/scripts/bash/fixtures/run.sh
+
+      # The guard hook's own regression suite. guard-spec.sh is what stops code being written
+      # against an unapproved spec; without this step an edit that silently breaks it leaves CI
+      # green, because no other check exercises the hook at all. Non-zero fails the job.
+      - name: Run the guard-spec hook regression suite
+        run: bash .claude/hooks/tests/guard-spec.test.sh
+
+      - name: Resolve the feature folder from the branch
+        id: feature
+        run: |
+          slug="${GITHUB_HEAD_REF##*/}"
+          if [[ "$slug" =~ ^([0-9]{3,})- ]]; then
+            dir=$(ls -d specs/"${BASH_REMATCH[1]}"-*/ 2>/dev/null | head -1)
+            echo "dir=${dir%/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate the feature artifacts
+        if: steps.feature.outputs.dir != ''
+        run: |
+          SPECIFY_FEATURE_DIRECTORY="${{ steps.feature.outputs.dir }}" \
+            bash .specify/scripts/bash/validate-spec.sh
+
+      - name: Build the SDD status comment
+        if: steps.feature.outputs.dir != ''
+        id: body
+        run: |
+          d="${{ steps.feature.outputs.dir }}"
+          {
+            echo "## SDD status — \`$d\`"
+            echo
+            sed -n 's/^version:[[:space:]]*/**Spec version**: /p;s/^status:[[:space:]]*/**Status**: /p' "$d/spec.md"
+            echo
+            echo "| Requirement | Version | Status |"
+            echo "|---|---|---|"
+            # Only the positional heading shape `### FR-1 · v1.0 · Active` carries a version and a
+            # status. NFR headings in spec-template.md are `### NFR-1: <Title>` and carry neither,
+            # so matching them here would emit raw heading text into the table and break it.
+            grep -E '^### (FR|NFR)-[0-9]+ · v[0-9.]+ · ' "$d/spec.md" \
+              | sed -E 's/^### ([A-Z]+-[0-9]+) · (v[0-9.]+) · (.*)$/| \1 | \2 | \3 |/' || true
+            echo
+            echo "**Gates**"
+            for g in spec impl unit integration bdd k6 e2e live deploy; do
+              done_n=$(grep -c "\[x\] $g" "$d/tasks.md" || true)
+              na_n=$(grep -c "\[~\] $g" "$d/tasks.md" || true)
+              open_n=$(grep -c "\[ \] $g" "$d/tasks.md" || true)
+              echo "- **$g**: ${done_n:-0} done · ${na_n:-0} N/A · ${open_n:-0} open"
+            done
+            blocked=$(grep -c '\[!\]' "$d/tasks.md" || true)
+            if [ "${blocked:-0}" -gt 0 ]; then
+              echo
+              echo "⚠️ **${blocked} blocked task(s) need a human.**"
+            fi
+            sib=$(sed -n 's/^sibling_spec:[[:space:]]*//p' "$d/spec.md" | head -1)
+            sib_issue=$(sed -n 's/^sibling_issue:[[:space:]]*//p' "$d/spec.md" | head -1)
+            if [ -n "$sib" ] && [ "$sib" != "null" ]; then
+              echo
+              echo "**Sibling**: \`$sib\`${sib_issue:+ · ${sib_issue}}"
+            fi
+            echo
+            echo "_Posted by sdd-checks. The PR body belongs to the org auto-pr workflow._"
+          } > comment.md
+          echo "path=comment.md" >> "$GITHUB_OUTPUT"
+
+      - name: Post or update the sticky comment
+        if: steps.feature.outputs.dir != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
+                --jq '.[] | select(.body | startswith("## SDD status")) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -F body=@comment.md
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@comment.md
+          fi

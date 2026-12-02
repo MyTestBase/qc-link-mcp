@@ -1,0 +1,139 @@
+import { z } from 'zod';
+import { cycleTotals, toCycleSummary, unwrap } from '../mappers/entities.js';
+import { defineWriteTool, invalidArguments, refusal } from './types.js';
+
+/** QC-Link's per-request cap on results (contract 2.11); a larger run is split by the caller. */
+export const MAX_RESULTS_PER_CALL = 200;
+const OUTCOMES = ['pass', 'fail', 'skipped'] as const;
+type Outcome = (typeof OUTCOMES)[number];
+
+const isOutcome = (value: string): value is Outcome => (OUTCOMES as readonly string[]).includes(value);
+
+interface Sent {
+    readonly originalIndex: number;
+    readonly testCaseKey: string;
+}
+
+interface ItemOutcome {
+    readonly index: number;
+    readonly testCaseKey: string;
+    readonly outcome: string;
+    readonly code?: string | undefined;
+    readonly message?: string | undefined;
+}
+
+export const recordTestResults = defineWriteTool({
+    name: 'record_test_results',
+    description:
+        'CHANGES QC-LINK: record the results of manual testing into a test cycle, by case key (such as ECOM-142): each result is pass, fail or skipped, with optional notes. Recorded as the user, marked as made through the assistant. Sending the same results again changes nothing. Up to 200 per call; split a bigger run. "blocked" is not an outcome QC-Link has: it is refused by name. Use after create_test_cycle, or for an existing cycle from list_test_cycles. The results of a closed cycle can never be changed: it is refused and nothing is recorded, so use an open cycle or a copy made with duplicate_test_cycle.',
+    schema: z.object({
+        projectId: z.string().min(1),
+        cycleId: z.string().min(1),
+        results: z
+            .array(
+                z.object({
+                    testCaseKey: z.string().trim().min(1).max(100),
+                    // Not an enum: a `blocked` result is refused by name per item, not by a schema error on the call.
+                    status: z.string().trim().min(1).max(40),
+                    notes: z.string().max(5000).optional().describe('Why it failed, or what was seen.'),
+                    clientResultId: z
+                        .string()
+                        .min(1)
+                        .max(200)
+                        .optional()
+                        .describe('Your own id for this result; the same id with the same content is a duplicate, not a second result.'),
+                })
+            )
+            .min(1)
+            .max(MAX_RESULTS_PER_CALL),
+    }),
+    run: async (client, args) => {
+        const rejectedLocally: ItemOutcome[] = [];
+        const sent: Sent[] = [];
+        const body: Array<Record<string, unknown>> = [];
+
+        for (const [index, result] of args.results.entries()) {
+            const status = result.status.toLowerCase();
+            if (!isOutcome(status)) {
+                rejectedLocally.push({
+                    index,
+                    testCaseKey: result.testCaseKey,
+                    outcome: 'rejected',
+                    code: 'STATUS_INVALID',
+                    message:
+                        status === 'blocked'
+                            ? `"blocked" is not an outcome QC-Link has. Use one of: ${OUTCOMES.join(', ')}; put the blocker in notes.`
+                            : `"${result.status}" is not an outcome QC-Link has. Use one of: ${OUTCOMES.join(', ')}.`,
+                });
+                continue;
+            }
+            sent.push({ originalIndex: index, testCaseKey: result.testCaseKey });
+            body.push({
+                testCaseKey: result.testCaseKey,
+                status,
+                ...(result.notes !== undefined ? { message: result.notes } : {}),
+                ...(result.clientResultId !== undefined ? { clientResultId: result.clientResultId } : {}),
+            });
+        }
+
+        if (body.length === 0) {
+            return invalidArguments(
+                `No result could be sent. ${rejectedLocally.map((r) => `#${r.index} ${r.testCaseKey}: ${r.message}`).join(' ')}`
+            );
+        }
+
+        // 129 FR-6: a closed cycle keeps its results, in every case (owner 2026-11-03). QC-Link does not refuse
+        // this itself yet (backend 130 FR-7), so the cycle is read first and a closed one refused before any
+        // result is sent. A cycle that cannot be read is refused too: its status cannot be established.
+        const cyclePath = `/projects/${args.projectId}/test-cycles/${args.cycleId}`;
+        const before = await client.get(cyclePath);
+        if (!before.ok) return refusal(before.failure);
+        const state = toCycleSummary(unwrap(before.data));
+        if (state.status === 'closed') {
+            return refusal({
+                kind: 'closed_cycle',
+                message: `The cycle "${state.name ?? args.cycleId}" is closed, and the results of a closed cycle cannot be changed. Nothing was recorded. To run these cases again, use an open cycle (reopen a completed one with update_test_cycle_status) or make a copy with duplicate_test_cycle.`,
+            });
+        }
+
+        const answer = await client.post(`${cyclePath}/results`, { results: body });
+        if (!answer.ok) return refusal(answer.failure);
+
+        const data = (unwrap<unknown>(answer.data) ?? {}) as Record<string, unknown>;
+        const returned = Array.isArray(data.results) ? (data.results as Array<Record<string, unknown>>) : [];
+        const fromQcLink: ItemOutcome[] = returned.map((item) => {
+            const at = typeof item.index === 'number' ? item.index : -1;
+            const origin = sent[at];
+            return {
+                index: origin?.originalIndex ?? at,
+                testCaseKey: origin?.testCaseKey ?? '',
+                outcome: typeof item.outcome === 'string' ? item.outcome : 'unknown',
+                code: typeof item.code === 'string' ? item.code : undefined,
+                message: typeof item.message === 'string' ? item.message : undefined,
+            };
+        });
+
+        const items = [...rejectedLocally, ...fromQcLink].sort((a, b) => a.index - b.index);
+        const tally: Record<string, number> = {};
+        for (const item of items) tally[item.outcome] = (tally[item.outcome] ?? 0) + 1;
+
+        // The cycle's own totals after the write, so the user sees the effect and not only the receipt.
+        const cycle = await client.get(cyclePath);
+        const totals = cycle.ok ? cycleTotals(unwrap(cycle.data)) : undefined;
+
+        const problems = items.filter((item) => !['recorded', 'updated', 'duplicate'].includes(item.outcome)).length;
+        return JSON.stringify(
+            {
+                sent: body.length,
+                notSent: rejectedLocally.length,
+                outcomes: tally,
+                partial: problems > 0,
+                results: items,
+                cycleCounts: totals?.counts ?? 'not available - read the cycle with get_test_cycle',
+                ...(totals?.disagreeingCases !== undefined ? { disagreeingCases: totals.disagreeingCases } : {}),
+            },
+            null,
+            2
+        );
+    },
+});
