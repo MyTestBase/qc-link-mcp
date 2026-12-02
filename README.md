@@ -141,7 +141,7 @@ your role on the project, and a short list of things this server will not do at 
 
 | | Read token | Read-write token |
 |---|---|---|
-| Tools the assistant is offered | the **17 read tools** | the 17 read tools **plus 17 write tools** (34 in all) |
+| Tools the assistant is offered | the **21 read tools** | the 21 read tools **plus 17 write tools** (38 in all) |
 | Can it change QC-Link? | **No.** No write tool is even offered, and QC-Link would refuse one anyway | **Yes**, within your project role (next table) |
 | Typical use | looking things up: what exists, what covers what, how a cycle went | pushing cases from `example-functional-cases`, running cycles, recording results, managing shared steps |
 
@@ -152,7 +152,7 @@ turned into an empty answer.
 
 | Your project role | What the assistant can do for you |
 |---|---|
-| **Viewer** | everything the 17 read tools do. Write tools, even with a read-write token, come back as QC-Link's refusal (403) |
+| **Viewer** | everything the 21 read tools do. Write tools, even with a read-write token, come back as QC-Link's refusal (403) |
 | **Tester** | all of the above, plus every write tool **except** the two below: cycles (create, change status, duplicate, add/drop cases), results, cases (create, update, move, sync), requirement and issue links, automation links (link, unlink, verify), shared step groups (create, update) |
 | **Project Admin** | everything a Tester can, plus `define_custom_field` and `delete_shared_step` |
 
@@ -204,7 +204,7 @@ instead of guessing.
 ### 6. Every tool and the scope it needs
 
 **Token** is the permission the token must have for the tool to be offered at all; **Role** is the lowest project role
-QC-Link will accept for it. The 17 read tools never change anything.
+QC-Link will accept for it. The 21 read tools never change anything.
 
 | Tool | Token | Role | What it does |
 |---|---|---|---|
@@ -213,12 +213,15 @@ QC-Link will accept for it. The 17 read tools never change anything.
 | `list_test_folders`, `list_test_cases`, `get_test_case` | read | Viewer | the folder tree, case lists and searches, one case in full |
 | `get_shared_steps` | read | Viewer | shared step groups and which cases use them |
 | `list_automation_links` | read | Viewer | links from cases to automated tests, with verification state |
-| `get_test_cycle`, `list_test_cycles` | read | Viewer | cycles and their results |
+| `get_test_cycle`, `list_test_cycles` | read | Viewer | cycles and their results; the list narrows by plan, build and milestone (QC-Link 2.36 / 2.38 / 2.42+) |
+| `get_execution_history` | read | Viewer | every attempt at a case, in a cycle or across cycles, newest first, with who ran it, when and which attempt counts; one attempt's change log (QC-Link 2.31+) |
+| `list_test_plans`, `get_test_plan` | read | Viewer | test plans (a release's cycles grouped) and one plan in full; `include` adds the rolled-up status, scope and units (QC-Link 2.36+; the rolled-up options 2.40+) |
+| `get_milestone_testing` | read | Viewer | what is being tested for a milestone: its plans and cycles with their counts (QC-Link 2.42+) |
 | `list_issues`, `get_issue` | read | Viewer | issues (defects) |
 | `list_custom_fields` | read | Viewer | a project's custom fields |
 | `qc_link_read` | read | Viewer | read-only escape hatch for any other `GET` under the API root |
 | `create_test_cycle`, `update_test_cycle_status`, `duplicate_test_cycle`, `update_test_cycle_cases` | read-write | Tester | create, close or reopen, duplicate a cycle; add or drop its cases |
-| `record_test_results` | read-write | Tester | record `pass`, `fail` or `skipped` in an open cycle |
+| `record_test_results` | read-write | Tester | record `pass`, `fail`, `skipped` or `blocked` (QC-Link 2.30+) in an open cycle; every result is kept as its own attempt |
 | `create_test_case`, `update_test_case`, `sync_test_cases` | read-write | Tester | create, change, move or retire cases; bulk push by source ID |
 | `link_test_case_requirements`, `link_test_case_issues` | read-write | Tester | link or unlink a case to requirements or issues |
 | `link_automation`, `unlink_automation`, `verify_automation_links` | read-write | Tester | add or remove (one at a time) a case's automation link; ask QC-Link to verify links |
@@ -230,7 +233,7 @@ QC-Link will accept for it. The 17 read tools never change anything.
 
 ## What you can ask it
 
-Seventeen tools, grouped by what you are actually trying to do. You do not call them by name — you
+Twenty-one tools, grouped by what you are actually trying to do. You do not call them by name — you
 ask a question and the assistant picks.
 
 | Getting oriented | |
@@ -256,8 +259,12 @@ ask a question and the assistant picks.
 
 | How testing went | |
 |---|---|
-| `list_test_cycles` | What rounds of testing have run? Add `excludeClosed: true` to leave **closed** cycles out of the list and its total (QC-Link API contract 2.22+; refused by name on an older QC-Link) — the answer says closed cycles were left out, so an empty list means no *open* cycles. Without it every cycle is listed, closed ones included. |
+| `list_test_cycles` | What rounds of testing have run? Narrow with `planId` (or `"none"`), `buildId` or `milestoneId` (contracts 2.36 / 2.38 / 2.42+). Add `excludeClosed: true` to leave **closed** cycles out of the list and its total (QC-Link API contract 2.22+; refused by name on an older QC-Link) — the answer says closed cycles were left out, so an empty list means no *open* cycles. Without it every cycle is listed, closed ones included. |
 | `get_test_cycle` | One cycle, its executions, and QC-Link's own count by result — each case counted once, with the number of cases whose manual and automated results disagree |
+| `get_execution_history` | How has this case done over time? Give a case for every recorded attempt across cycles (narrow by result, cycle, tester, `currentOnly`; plan and build from QC-Link 2.38), or a cycle and an execution for every attempt in that cycle, or `view: "changes"` for one attempt's change log. Newest first, with who ran it and which attempt counts (QC-Link API contract 2.31+) |
+| `list_test_plans` | What test plans exist — each groups one release's cycles? Narrow by name, state or milestone (contract 2.36+) |
+| `get_test_plan` | One plan with its cycles and builds. `include: ["rollup"]` adds the plan's overall status — each case counted once by its most recent result — and `"scope"` and `"units"` the cases it covers and their verdicts (contract 2.36+; the options 2.40+) |
+| `get_milestone_testing` | What is being tested for a milestone: its plans and cycles with their counts (contract 2.42+) |
 
 | What is broken | |
 |---|---|

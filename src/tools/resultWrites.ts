@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { cycleTotals, toCycleSummary, unwrap } from '../mappers/entities.js';
+import { describeFeature } from '../client/version.js';
 import { defineWriteTool, invalidArguments, refusal } from './types.js';
 
 /** QC-Link's per-request cap on results (contract 2.11); a larger run is split by the caller. */
 export const MAX_RESULTS_PER_CALL = 200;
-const OUTCOMES = ['pass', 'fail', 'skipped'] as const;
+const OUTCOMES = ['pass', 'fail', 'skipped', 'blocked'] as const;
 type Outcome = (typeof OUTCOMES)[number];
 
 const isOutcome = (value: string): value is Outcome => (OUTCOMES as readonly string[]).includes(value);
@@ -20,12 +21,28 @@ interface ItemOutcome {
     readonly outcome: string;
     readonly code?: string | undefined;
     readonly message?: string | undefined;
+    /** Contract 2.30: an `updated` result replaced an earlier attempt, which QC-Link keeps. */
+    readonly supersededExecutionId?: string | undefined;
+    readonly existingStatus?: string | undefined;
+    readonly sentStatus?: string | undefined;
 }
+
+/** The 2.30 detail of an `updated` or `conflict` outcome: which earlier attempt it replaced and what the two statuses were. */
+const matchFields = (match: unknown): Partial<ItemOutcome> => {
+    if (!match || typeof match !== 'object') return {};
+    const m = match as Record<string, unknown>;
+    const pick = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
+    return {
+        supersededExecutionId: pick(m.supersededExecutionId),
+        existingStatus: pick(m.existingStatus),
+        sentStatus: pick(m.sentStatus),
+    };
+};
 
 export const recordTestResults = defineWriteTool({
     name: 'record_test_results',
     description:
-        'CHANGES QC-LINK: record the results of manual testing into a test cycle, by case key (such as ECOM-142): each result is pass, fail or skipped, with optional notes. Recorded as the user, marked as made through the assistant. Sending the same results again changes nothing. Up to 200 per call; split a bigger run. "blocked" is not an outcome QC-Link has: it is refused by name. Use after create_test_cycle, or for an existing cycle from list_test_cycles. The results of a closed cycle can never be changed: it is refused and nothing is recorded, so use an open cycle or a copy made with duplicate_test_cycle.',
+        'CHANGES QC-LINK: record the results of manual testing into a test cycle, by case key (such as ECOM-142): each result is pass, fail, skipped or blocked (blocked needs QC-Link API contract 2.30 or newer and is refused by name on an older one), with optional notes. Recorded as the user, marked as made through the assistant. Every result is kept as its own attempt: a case that already had a result is reported as updated, with the earlier attempt it replaced (kept, not deleted). Sending the same results again is reported as duplicate and changes nothing. Up to 200 per call; split a bigger run. Use after create_test_cycle, or for an existing cycle from list_test_cycles. The results of a closed cycle can never be changed: it is refused and nothing is recorded, so use an open cycle or a copy made with duplicate_test_cycle.',
     schema: z.object({
         projectId: z.string().min(1),
         cycleId: z.string().min(1),
@@ -54,16 +71,25 @@ export const recordTestResults = defineWriteTool({
 
         for (const [index, result] of args.results.entries()) {
             const status = result.status.toLowerCase();
+            // Feature 144 FR-1: `blocked` exists from contract 2.30. Below it the value is refused here, before
+            // anything is sent, because an older QC-Link would not know it (and might record something else).
+            if (status === 'blocked' && !client.supports('resultBlocked')) {
+                rejectedLocally.push({
+                    index,
+                    testCaseKey: result.testCaseKey,
+                    outcome: 'rejected',
+                    code: 'STATUS_INVALID',
+                    message: `"blocked" is not an outcome this QC-Link has (${describeFeature('resultBlocked')}). Use one of: pass, fail, skipped; put the blocker in notes.`,
+                });
+                continue;
+            }
             if (!isOutcome(status)) {
                 rejectedLocally.push({
                     index,
                     testCaseKey: result.testCaseKey,
                     outcome: 'rejected',
                     code: 'STATUS_INVALID',
-                    message:
-                        status === 'blocked'
-                            ? `"blocked" is not an outcome QC-Link has. Use one of: ${OUTCOMES.join(', ')}; put the blocker in notes.`
-                            : `"${result.status}" is not an outcome QC-Link has. Use one of: ${OUTCOMES.join(', ')}.`,
+                    message: `"${result.status}" is not an outcome QC-Link has. Use one of: ${OUTCOMES.join(', ')}.`,
                 });
                 continue;
             }
@@ -110,6 +136,7 @@ export const recordTestResults = defineWriteTool({
                 outcome: typeof item.outcome === 'string' ? item.outcome : 'unknown',
                 code: typeof item.code === 'string' ? item.code : undefined,
                 message: typeof item.message === 'string' ? item.message : undefined,
+                ...matchFields(item.match),
             };
         });
 
@@ -121,6 +148,7 @@ export const recordTestResults = defineWriteTool({
         const cycle = await client.get(cyclePath);
         const totals = cycle.ok ? cycleTotals(unwrap(cycle.data)) : undefined;
 
+        // `conflict` (a clientResultId reused with a different status) is a problem, not a success.
         const problems = items.filter((item) => !['recorded', 'updated', 'duplicate'].includes(item.outcome)).length;
         return JSON.stringify(
             {

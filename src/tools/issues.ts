@@ -10,10 +10,13 @@ type StatusCategory = (typeof STATUS_CATEGORIES)[number];
 
 const OPEN_CATEGORIES: readonly StatusCategory[] = ['new', 'in_progress'];
 
+/** Sort fields QC-Link accepts on the issue list (contract 2.47). */
+export const ISSUE_SORT_FIELDS = ['issueNumber', 'priority', 'status', 'assignee', 'createdAt', 'updatedAt'] as const;
+
 export const listIssues = defineTool({
     name: 'list_issues',
     description:
-        'List defects raised in a project, optionally only open ones (openOnly) or those in given status categories, and optionally those matching a search. Each says whether it is open or closed (statusCategory). Use when asked what is broken, what is outstanding, or to find an issue id.',
+        'List defects raised in a project, optionally only open ones (openOnly) or those in given status categories, and optionally those matching a search. Each says whether it is open or closed (statusCategory). Use when asked what is broken, what is outstanding, or to find an issue id. severity and sortBy/sortOrder filter and sort at QC-Link before paging, so the total counts only matches (contract 2.47+; refused by name on an older QC-Link).',
     schema: z.object({
         projectId: z.string().min(1),
         openOnly: z
@@ -26,10 +29,17 @@ export const listIssues = defineTool({
             .optional()
             .describe('Only issues in these status categories. Use openOnly for "open"; use ["closed"] for closed ones.'),
         search: z.string().optional(),
+        severity: z.enum(['low', 'medium', 'high', 'critical']).optional().describe('Only issues of this severity (QC-Link API contract 2.47+).'),
+        sortBy: z.enum(ISSUE_SORT_FIELDS).optional().describe('Sort field (contract 2.47+). Without it: newest first.'),
+        sortOrder: z.enum(['asc', 'desc']).optional().describe('With sortBy; asc when sortBy is given without it.'),
         page: z.number().int().min(1).optional(),
         pageSize: z.number().int().min(1).max(100).optional(),
     }),
     run: async (client, args) => {
+        // Feature 144 FR-5: server-side filter and sort exist from contract 2.47; below it they would be ignored.
+        if ((args.severity !== undefined || args.sortBy !== undefined || args.sortOrder !== undefined) && !client.supports('listServerFilters')) {
+            return unsupported(`This QC-Link cannot filter issues by severity or sort them (${describeFeature('listServerFilters')}). Call list_issues without severity, sortBy and sortOrder; each row carries its severity.`);
+        }
         // Two ways to ask for the same thing must not disagree. Rather than pick one silently, refuse
         // the combination and say which to use.
         if (args.openOnly && args.statusCategory !== undefined) {
@@ -55,6 +65,9 @@ export const listIssues = defineTool({
             await getPaged(client, '/issues', args.page, args.pageSize, {
                 projectId: args.projectId,
                 search: args.search,
+                severity: args.severity,
+                sortBy: args.sortBy,
+                sortOrder: args.sortOrder,
                 statusCategory: categories === undefined ? undefined : [...new Set(categories)].join(','),
             }),
             toIssueSummary,

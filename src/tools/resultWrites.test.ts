@@ -126,7 +126,8 @@ describe('FR-3: record_test_results', () => {
         expect((writes[0]?.body as { results: unknown[] }).results).toHaveLength(2);
         expect(view.notSent).toBe(1);
         expect(view.results.map((r) => [r.index, r.testCaseKey, r.outcome])).toEqual([[0, 'ECOM-1', 'recorded'], [1, 'ECOM-2', 'rejected'], [2, 'ECOM-3', 'recorded']]);
-        expect(view.results[1]?.message).toContain('"blocked" is not an outcome QC-Link has');
+        expect(view.results[1]?.message).toContain('"blocked" is not an outcome this QC-Link has');
+        expect(view.results[1]?.message).toContain('contract 2.30');
         expect(view.partial).toBe(true);
     });
 

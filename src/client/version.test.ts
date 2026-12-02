@@ -299,7 +299,7 @@ describe('feature 135 Phase B: the 2.25 capabilities', () => {
             expect(supportsFeature('2.26', feature)).toBe(true);
             expect(supportsFeature(undefined, feature)).toBe(false);
         }
-        expect(NEWEST_USED_CONTRACT).toBe('2.28');
+        expect(NEWEST_USED_CONTRACT).toBe('2.47');
     });
 
     it('[FR-12] AC-12.2: a QC-Link on 2.24 starts without listing them as unavailable (they refuse by name when used)', async () => {
@@ -325,7 +325,7 @@ describe('FR-8 (feature 129): the cycleExcludeClosed contract gate', () => {
 
     it('[FR-8] it falls back rather than being listed as unavailable at startup, and the newest used contract is 2.28 (feature 138)', () => {
         expect(missingFeatures('2.18')).not.toContain('cycleExcludeClosed');
-        expect(NEWEST_USED_CONTRACT).toBe('2.28');
+        expect(NEWEST_USED_CONTRACT).toBe('2.47');
     });
 });
 
