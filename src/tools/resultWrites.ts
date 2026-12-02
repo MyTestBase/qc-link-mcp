@@ -22,21 +22,36 @@ interface ItemOutcome {
     readonly code?: string | undefined;
     readonly message?: string | undefined;
     /** Contract 2.30: an `updated` result replaced an earlier attempt, which QC-Link keeps. */
+    /** The attempt this result recorded (contract 2.30). */
+    readonly executionId?: string | undefined;
     readonly supersededExecutionId?: string | undefined;
     readonly existingStatus?: string | undefined;
     readonly sentStatus?: string | undefined;
 }
 
-/** The 2.30 detail of an `updated` or `conflict` outcome: which earlier attempt it replaced and what the two statuses were. */
-const matchFields = (match: unknown): Partial<ItemOutcome> => {
-    if (!match || typeof match !== 'object') return {};
-    const m = match as Record<string, unknown>;
+/**
+ * The 2.30 detail of an `updated` or `conflict` outcome: the attempt it recorded, which earlier attempt it
+ * replaced, and what the two statuses were.
+ *
+ * QC-Link puts these on each entry of the result's `matches` array (verified live against contract 2.48,
+ * 2026-12-02); the contract text calls it "its match", so a single `match` object is read too. One match
+ * is flattened onto the result; several are kept as a list, never silently reduced to the first.
+ */
+const matchFields = (item: Record<string, unknown>): Partial<ItemOutcome> & { matches?: Array<Record<string, string | undefined>> } => {
     const pick = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
-    return {
-        supersededExecutionId: pick(m.supersededExecutionId),
-        existingStatus: pick(m.existingStatus),
-        sentStatus: pick(m.sentStatus),
+    const shape = (raw: unknown): Record<string, string | undefined> => {
+        const m = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+        return {
+            executionId: pick(m.executionId),
+            supersededExecutionId: pick(m.supersededExecutionId),
+            existingStatus: pick(m.existingStatus),
+            sentStatus: pick(m.sentStatus),
+        };
     };
+    const list = Array.isArray(item.matches) ? item.matches : item.match !== undefined && item.match !== null ? [item.match] : [];
+    if (list.length === 0) return {};
+    if (list.length === 1) return shape(list[0]);
+    return { matches: list.map((m) => ({ testCaseKey: pick((m as Record<string, unknown>)?.testCaseKey), ...shape(m) })) };
 };
 
 export const recordTestResults = defineWriteTool({
@@ -136,7 +151,7 @@ export const recordTestResults = defineWriteTool({
                 outcome: typeof item.outcome === 'string' ? item.outcome : 'unknown',
                 code: typeof item.code === 'string' ? item.code : undefined,
                 message: typeof item.message === 'string' ? item.message : undefined,
-                ...matchFields(item.match),
+                ...matchFields(item),
             };
         });
 

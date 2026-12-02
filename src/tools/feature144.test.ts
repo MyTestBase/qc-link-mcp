@@ -22,12 +22,12 @@ describe('FR-1: blocked results (contract 2.30)', () => {
     it('[FR-1] AC-1.1 / AC-1.3 / AC-1.4: blocked is sent, updated says which attempt it replaced, and the cycle counts include blocked', async () => {
         const { client, writes } = fakeWriteClient(
             { [CYCLE]: ok(cycle) },
-            { [RESULTS]: ok({ success: true, data: { results: [{ index: 0, outcome: 'updated', match: { supersededExecutionId: 'ex-old', existingStatus: 'pass', sentStatus: 'blocked' } }, { index: 1, outcome: 'recorded' }] } }) },
+            { [RESULTS]: ok({ success: true, data: { results: [{ index: 0, outcome: 'updated', matches: [{ testCaseKey: 'A-1', executionId: 'ex-new', outcome: 'updated', supersededExecutionId: 'ex-old', existingStatus: 'pass', sentStatus: 'blocked' }] }, { index: 1, outcome: 'recorded' }] } }) },
             '2.30'
         );
         const view = parse<Recorded>(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: [{ testCaseKey: 'A-1', status: 'BLOCKED', notes: 'env down' }, { testCaseKey: 'A-2', status: 'pass' }] }));
         expect((writes[0]?.body as { results: Array<{ status: string }> }).results[0]?.status).toBe('blocked');
-        expect(view.results[0]).toMatchObject({ outcome: 'updated', supersededExecutionId: 'ex-old', existingStatus: 'pass', sentStatus: 'blocked' });
+        expect(view.results[0]).toMatchObject({ outcome: 'updated', executionId: 'ex-new', supersededExecutionId: 'ex-old', existingStatus: 'pass', sentStatus: 'blocked' });
         expect(view.cycleCounts).toMatchObject({ blocked: 1, pass: 1 });
         expect(view.partial).toBe(false);
     });
@@ -52,6 +52,21 @@ describe('FR-1: blocked results (contract 2.30)', () => {
         const { client, writes } = fakeWriteClient({ [CYCLE]: ok({ ...cycle, status: 'closed' }) }, {}, '2.30');
         expect(refusalOf(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: [{ testCaseKey: 'A-1', status: 'blocked' }] })).text).toContain('closed');
         expect(writes).toEqual([]);
+    });
+});
+
+describe('FR-1: the match detail is read from where QC-Link puts it', () => {
+    it('[FR-1] AC-1.3: a single `match` object (as the contract text words it) is read too', async () => {
+        const { client } = fakeWriteClient({ [CYCLE]: ok(cycle) }, { [RESULTS]: ok({ data: { results: [{ index: 0, outcome: 'updated', match: { supersededExecutionId: 'ex-old', existingStatus: 'pass', sentStatus: 'blocked' } }] } }) }, '2.30');
+        const view = parse<Recorded>(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: [{ testCaseKey: 'A-1', status: 'blocked' }] }));
+        expect(view.results[0]).toMatchObject({ supersededExecutionId: 'ex-old' });
+    });
+
+    it('[FR-1] AC-1.3: several matches are kept as a list, not reduced to the first', async () => {
+        const matches = [{ testCaseKey: 'A-1', executionId: 'e1', supersededExecutionId: 's1' }, { testCaseKey: 'A-1', executionId: 'e2', supersededExecutionId: 's2' }];
+        const { client } = fakeWriteClient({ [CYCLE]: ok(cycle) }, { [RESULTS]: ok({ data: { results: [{ index: 0, outcome: 'updated', matches }] } }) }, '2.30');
+        const view = parse<Recorded & { results: Array<{ matches?: unknown[] }> }>(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: [{ testCaseKey: 'A-1', status: 'blocked' }] }));
+        expect(view.results[0]?.matches).toHaveLength(2);
     });
 });
 
