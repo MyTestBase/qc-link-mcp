@@ -1,8 +1,10 @@
 ---
 feature: "144"
 slug: mcp-execution-history-plans-milestones
-version: 0.1.0
-status: Draft            # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
+version: 0.1.1
+status: Approved         # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
+approved_by: maintainer@example.com
+approved_on: 2026-12-02   # owner approved in session with decisions as drafted
 brd_sources: [BRD-INTEG-2]
 repo_role: mcp
 sibling_repo: null       # no backend half: every route used here already ships (contracts 2.30–2.47)
@@ -106,7 +108,7 @@ progress" **so that** I get the whole answer, not the first page.
 
 ## 5. Functional Requirements
 
-### FR-1 · v1.0 · Draft
+### FR-1 · v1.0 · Active
 **Priority**: Must · **Source**: BRD-INTEG-2 §2.2 · **Since**: 0.2.0 · **Changed**: 0.2.0
 
 `record_test_results` accepts `blocked` and reports what each recorded result did.
@@ -118,7 +120,7 @@ progress" **so that** I get the whole answer, not the first page.
 - AC-1.4 · The cycle total in the answer includes the blocked count.
 - AC-1.5 · A closed cycle is still refused; nothing about preview, limits or the 200-per-call bound changes.
 
-### FR-2 · v1.0 · Draft
+### FR-2 · v1.0 · Active
 **Priority**: Must · **Source**: BRD-INTEG-2 §2.1 · **Since**: 0.2.0 · **Changed**: 0.2.0
 
 A user can read the history of a case: every attempt in a cycle, or every recorded execution across cycles.
@@ -131,7 +133,7 @@ A user can read the history of a case: every attempt in a cycle, or every record
 - AC-2.5 · Results are paged (at most 100 per page) and say how many more exist.
 - AC-2.6 · On a QC-Link below 2.31 the tool is refused by name with the contract needed.
 
-### FR-3 · v1.0 · Draft
+### FR-3 · v1.0 · Active
 **Priority**: Must · **Source**: BRD-INTEG-2 §2.1 · **Since**: 0.2.0 · **Changed**: 0.2.0
 
 A user can list test plans and read one, including its rolled-up status.
@@ -144,7 +146,7 @@ A user can list test plans and read one, including its rolled-up status.
 - AC-3.5 · A plan of another project or company is reported not found.
 - AC-3.6 · On a QC-Link below 2.36 the plan tools are refused by name; the rollup, scope and units options need 2.40.
 
-### FR-4 · v1.0 · Draft
+### FR-4 · v1.0 · Active
 **Priority**: Should · **Source**: BRD-INTEG-2 §2.1 · **Since**: 0.2.0 · **Changed**: 0.2.0
 
 A user can ask what is being tested for a milestone, and filter cycles by plan, build and milestone.
@@ -155,7 +157,7 @@ A user can ask what is being tested for a milestone, and filter cycles by plan, 
 - AC-4.3 · `list_test_cycles` accepts plan, build and milestone filters, each refused by name below its contract (2.36, 2.38, 2.42).
 - AC-4.4 · A cycle read shows the cycle's plan, build and blocked count where QC-Link provides them.
 
-### FR-5 · v1.0 · Draft
+### FR-5 · v1.0 · Active
 **Priority**: Should · **Source**: BRD-INTEG-2 §2.1 · **Since**: 0.2.0 · **Changed**: 0.2.0
 
 Issue and requirement lists filter and sort on the server.
@@ -166,7 +168,7 @@ Issue and requirement lists filter and sort on the server.
 - AC-5.3 · On an older QC-Link a call that uses one of these new filters is refused by name; calls without them behave as today.
 - AC-5.4 · An invalid value is reported as QC-Link refuses it, not repaired.
 
-### FR-6 · v1.0 · Draft
+### FR-6 · v1.0 · Active
 **Priority**: Must · **Source**: 106 FR-12 · **Since**: 0.2.0 · **Changed**: 0.2.0
 
 The server states what it supports and who may use what.
@@ -262,3 +264,4 @@ read-write token and, in QC-Link, to a Tester or above.
 | Spec | Date | Req | Change | Why |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-02 | — | initial draft | MCP lags QC-Link by contract 2.29–2.48; the largest user-visible gaps are blocked results, history, plans, milestones and server filters |
+| 0.1.1 | 2026-12-02 | — | status Draft → Approved; decisions D-1..D-8 approved as drafted | owner approved in session |

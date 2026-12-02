@@ -195,7 +195,29 @@ export const toFolderSummary = (raw: unknown): FolderSummary => {
     return { id: str(r.id), name: str(r.name), parentId: str(r.parentFolderId) ?? str(r.parentId) };
 };
 
-export interface CycleSummary { id?: string | undefined; name?: string | undefined; status?: string | undefined; iteration?: number | undefined; startDate?: string | undefined; endDate?: string | undefined }
+export interface CycleSummary {
+    id?: string | undefined;
+    name?: string | undefined;
+    status?: string | undefined;
+    iteration?: number | undefined;
+    startDate?: string | undefined;
+    endDate?: string | undefined;
+    /** Since contract 2.36 / 2.38 (feature 144): the cycle's test plan and build, when it has them. */
+    planId?: string | undefined;
+    plan?: { id?: string | undefined; name?: string | undefined; state?: string | undefined } | undefined;
+    buildId?: string | undefined;
+    build?: { id?: string | undefined; name?: string | undefined; isOpen?: boolean | undefined } | undefined;
+    /** Since contract 2.30: how many cases are blocked. */
+    blockedCount?: number | undefined;
+}
+
+const nameRef = <T extends Record<string, unknown>>(value: unknown, keys: readonly string[]): T | undefined => {
+    if (!value || typeof value !== 'object') return undefined;
+    const r = value as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const key of keys) if (r[key] !== undefined && r[key] !== null) out[key] = r[key];
+    return Object.keys(out).length > 0 ? (out as T) : undefined;
+};
 export const toCycleSummary = (raw: unknown): CycleSummary => {
     const r = (raw ?? {}) as Record<string, unknown>;
     return {
@@ -205,6 +227,11 @@ export const toCycleSummary = (raw: unknown): CycleSummary => {
         iteration: num(r.iteration),
         startDate: str(r.startDate),
         endDate: str(r.endDate),
+        planId: str(r.planId),
+        plan: nameRef(r.plan, ['id', 'name', 'state']),
+        buildId: str(r.buildId),
+        build: nameRef(r.build, ['id', 'name', 'isOpen']),
+        blockedCount: num(r.blockedCount),
     };
 };
 
@@ -220,7 +247,14 @@ export const cycleTotals = (
     const { passedCount: pass, failedCount: fail, skippedCount: skipped, notExecutedCount: notExecuted } = r;
     if (![pass, fail, skipped, notExecuted].every((n) => typeof n === 'number' && Number.isFinite(n))) return undefined;
     return {
-        counts: { pass: pass as number, fail: fail as number, skipped: skipped as number, not_executed: notExecuted as number },
+        counts: {
+            pass: pass as number,
+            fail: fail as number,
+            skipped: skipped as number,
+            // Since contract 2.30; absent on an older QC-Link, and then not reported as zero.
+            ...(typeof r.blockedCount === 'number' ? { blocked: r.blockedCount } : {}),
+            not_executed: notExecuted as number,
+        },
         disagreeingCases: typeof r.disagreeingCount === 'number' ? r.disagreeingCount : undefined,
     };
 };

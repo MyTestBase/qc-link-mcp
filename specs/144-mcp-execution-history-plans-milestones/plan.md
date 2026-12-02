@@ -1,7 +1,7 @@
 # Implementation Plan: Execution history, test plans and milestone testing in the MCP (0.2.0)
 
 **Feature**: `144-mcp-execution-history-plans-milestones` · **Spec**: [spec.md](./spec.md) — `Draft`
-**Branch**: `feat/144-mcp-execution-history-plans-milestones` · **Issue**: MyTestBase/qc-link-mcp#TBD · **Sibling**: none
+**Branch**: `feat/144-mcp-execution-history-plans-milestones` · **Issue**: MyTestBase/qc-link-mcp#5 · **Sibling**: none
 
 ## Constitution check
 
@@ -25,7 +25,7 @@
 
 - `src/client/version.ts`: seven `CONTRACT_FEATURES` entries (`resultBlocked` 2.30, `executionHistory` 2.31,
   `testPlans` 2.36, `buildFilters` 2.38, `planRollup` 2.40, `milestoneTesting` 2.42, `listServerFilters` 2.47),
-  labels, `NEWEST_USED_CONTRACT = '2.47'`. New read tools refuse (they have no older path), so they are listed as unavailable at startup, not in `FALLS_BACK`.
+  labels, `NEWEST_USED_CONTRACT = '2.47'`. All seven are in `FALLS_BACK` (each refuses by name when used, so startup does not list them as unavailable and a 2.28 QC-Link starts exactly as before, NFR-3).
 - New read tools in `src/tools/`: `executionHistory.ts`, `testPlans.ts`, `milestoneTesting.ts`, each with a
   mapper in `src/mappers/entities.ts`; registered in `registry.ts` (`MAX_DEFAULT_TOOLS` 21).
 - `resultWrites.ts`: `OUTCOMES` gains `blocked`, gated by `supports('resultBlocked')`; the answer mapper reads the 2.30 per-item outcomes (`recorded`, `updated` with `supersededExecutionId`, `duplicate`, `conflict`) and `summary.blocked`.

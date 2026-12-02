@@ -103,12 +103,26 @@ export const CONTRACT_FEATURES = {
     automationCaseIdShapes: '2.27',
     /** `hasSourceId` on the case list - backend 138. Lets the adoption pass read only the cases that need a source ID. */
     caseSourceIdMissingFilter: '2.28',
+    /** `blocked` as a result value, with every result kept as its own attempt - feature 144 (backend contract 2.30). */
+    resultBlocked: '2.30',
+    /** Execution history reads: attempts of a case in a cycle, a case across cycles, one attempt's changes - feature 144 (2.31). */
+    executionHistory: '2.31',
+    /** Test plans: list and read, and `planId` on the cycle list - feature 144 (2.36). */
+    testPlans: '2.36',
+    /** `buildId` on the cycle list, and `planId`/`buildId` on a case's execution history - feature 144 (2.38). */
+    buildFilters: '2.38',
+    /** A plan's rollup, scope and units - feature 144 (2.40). */
+    planRollup: '2.40',
+    /** `GET /projects/:pid/milestones/:id/testing`, and `milestoneId` on the cycle list - feature 144 (2.42). */
+    milestoneTesting: '2.42',
+    /** Server-side filter and sort on the issue and requirement lists - feature 144 (2.47). */
+    listServerFilters: '2.47',
 } as const;
 
 export type ContractFeature = keyof typeof CONTRACT_FEATURES;
 
 /** The newest contract minor any feature here depends on; what this client was built and tested against. */
-export const NEWEST_USED_CONTRACT = '2.28';
+export const NEWEST_USED_CONTRACT = '2.47';
 
 /**
  * Whether a QC-Link reporting `serverVersion` honours `feature`.
@@ -152,6 +166,13 @@ const FEATURE_LABELS: Record<ContractFeature, string> = {
     caseSyncFieldDiff: 'old and new values in a sync preview',
     automationCaseIdShapes: 'automation case ids with a two-to-four-digit number or a letter suffix (such as MC-AT-07)',
     caseSourceIdMissingFilter: 'reading only the cases that have no source ID before a sync (hasSourceId)',
+    resultBlocked: 'recording a result as blocked',
+    executionHistory: 'reading the history of a case\'s attempts',
+    testPlans: 'test plans',
+    buildFilters: 'narrowing cycles or history by build',
+    planRollup: 'a test plan\'s rolled-up status, scope and units',
+    milestoneTesting: 'what is being tested for a milestone',
+    listServerFilters: 'filtering and sorting issues and requirements on the server',
 };
 
 /**
@@ -173,6 +194,14 @@ const FALLS_BACK: readonly ContractFeature[] = [
     'caseSyncFieldDiff',
     'automationCaseIdShapes',
     'caseSourceIdMissingFilter',
+    // Feature 144: each refuses by name when used (a tool, an option or an input an older QC-Link lacks), so none is listed as unavailable at startup.
+    'resultBlocked',
+    'executionHistory',
+    'testPlans',
+    'buildFilters',
+    'planRollup',
+    'milestoneTesting',
+    'listServerFilters',
 ];
 
 export const describeFeature = (feature: ContractFeature): string =>

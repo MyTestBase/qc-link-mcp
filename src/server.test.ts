@@ -63,6 +63,8 @@ const minimalArgs = (tool: (typeof TOOL_REGISTRY)[number]): Record<string, unkno
     }
     // get_test_case takes one of two optional identifiers (FR-5 AC-5.5), so neither is "required" above.
     if (tool.name === 'get_test_case') args.testCaseId = 'x';
+    // get_execution_history takes a case, or a cycle with an execution (feature 144 FR-2).
+    if (tool.name === 'get_execution_history') args.testCaseId = 'x';
     return args;
 };
 

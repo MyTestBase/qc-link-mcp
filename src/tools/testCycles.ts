@@ -8,19 +8,37 @@ import { boundResponse, buildPage, normalisePageRequest } from '../mappers/pagin
 export const listTestCycles = defineTool({
     name: 'list_test_cycles',
     description:
-        'List a project\'s test cycles — the planned or completed rounds of testing. Use when asked what testing has been run, or to find a cycle id. excludeClosed: true leaves closed cycles out of the list and its total (QC-Link API contract 2.22+; refused by name on an older QC-Link); leave it out to list every cycle, closed ones included.',
+        'List a project\'s test cycles — the planned or completed rounds of testing, each with its plan, build and blocked count where QC-Link gives them. Use when asked what testing has been run, or to find a cycle id. planId (a plan id, or "none"), buildId and milestoneId narrow the list (contracts 2.36, 2.38 and 2.42; each refused by name on an older QC-Link). excludeClosed: true leaves closed cycles out of the list and its total (QC-Link API contract 2.22+; refused by name on an older QC-Link); leave it out to list every cycle, closed ones included.',
     schema: z.object({
         projectId: z.string().min(1),
         page: z.number().int().min(1).optional(),
         pageSize: z.number().int().min(1).max(100).optional(),
         excludeClosed: z.boolean().optional().describe('Leave closed cycles out of the list and the total (QC-Link API contract 2.22+). Absent or false lists every cycle.'),
+        planId: z.string().min(1).optional().describe('Only cycles in this test plan, or "none" for cycles in no plan (contract 2.36+).'),
+        buildId: z.string().min(1).optional().describe('Only cycles of this build (contract 2.38+).'),
+        milestoneId: z.string().min(1).optional().describe('Only cycles linked to this milestone themselves (contract 2.42+).'),
     }),
     run: async (client, args) => {
         // FR-8: a new input an older QC-Link would silently ignore is refused by name (134 TD-1).
         if (args.excludeClosed === true && !client.supports('cycleExcludeClosed')) {
             return unsupported(`This QC-Link cannot leave closed cycles out of the list (excludeClosed; ${describeFeature('cycleExcludeClosed')}). List the cycles and skip the ones whose status is closed.`);
         }
-        const answer = await getPaged(client, `/projects/${args.projectId}/test-cycles`, args.page, args.pageSize, args.excludeClosed === true ? { excludeClosed: 'true' } : {});
+        // Feature 144 FR-4: a filter an older QC-Link would ignore is refused by name, never dropped.
+        if (args.planId !== undefined && !client.supports('testPlans')) {
+            return unsupported(`This QC-Link cannot list cycles by plan (planId; ${describeFeature('testPlans')}).`);
+        }
+        if (args.buildId !== undefined && !client.supports('buildFilters')) {
+            return unsupported(`This QC-Link cannot list cycles by build (buildId; ${describeFeature('buildFilters')}).`);
+        }
+        if (args.milestoneId !== undefined && !client.supports('milestoneTesting')) {
+            return unsupported(`This QC-Link cannot list cycles by milestone (milestoneId; ${describeFeature('milestoneTesting')}).`);
+        }
+        const answer = await getPaged(client, `/projects/${args.projectId}/test-cycles`, args.page, args.pageSize, {
+            ...(args.excludeClosed === true ? { excludeClosed: 'true' } : {}),
+            planId: args.planId,
+            buildId: args.buildId,
+            milestoneId: args.milestoneId,
+        });
         if (args.excludeClosed !== true) return renderPage(answer, toCycleSummary, args.page, args.pageSize);
         if (!answer.ok) return refusal(answer.failure);
         const request = normalisePageRequest(args.page, args.pageSize);

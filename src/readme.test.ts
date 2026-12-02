@@ -104,7 +104,7 @@ describe('FR-9 (feature 131): the case-sync docs say what the tools do', () => {
 
     it('[FR-9] AC-9.3: CLAUDE.md records feature 131 and the new counts', () => {
         expect(claudeMd).toContain('131-mcp-case-sync');
-        expect(claudeMd).toMatch(/17 read tools/);
+        expect(claudeMd).toMatch(/21 read tools/);
     });
 });
 
@@ -124,13 +124,13 @@ describe('FR-4, NFR-1 (feature 135): the docs say what the tool surface is, and 
         expect(claudeMd).not.toMatch(/Nothing deletes, ever\.\s*\n\n/);
     });
 
-    it('[NFR-1] CLAUDE.md states the counts: 17 read tools and seventeen write tools', () => {
-        expect(claudeMd).toMatch(/17 read tools/);
+    it('[NFR-1] CLAUDE.md states the counts: 21 read tools and seventeen write tools', () => {
+        expect(claudeMd).toMatch(/21 read tools/);
         expect(claudeMd).toMatch(/seventeen write tools/);
     });
 
-    it('[NFR-1] the README states the counts: seventeen read tools and seventeen write tools', () => {
-        expect(readme).toContain('Seventeen tools, grouped');
+    it('[NFR-1] the README states the counts: twenty-one read tools and seventeen write tools', () => {
+        expect(readme).toContain('Twenty-one tools, grouped');
         expect(readme).toContain('Seventeen tools are added');
     });
 
@@ -168,9 +168,9 @@ describe('135: the README states the scope of access', () => {
     });
 
     it('[NFR-1] says what a read token and a read-write token are offered, with the real counts', () => {
-        expect(scope).toContain('17 read tools');
+        expect(scope).toContain('21 read tools');
         expect(scope).toContain('17 write tools');
-        expect(scope).toContain('34 in all');
+        expect(scope).toContain('38 in all');
     });
 
     it('[FR-4] names the roles: Viewer reads, Tester writes, Project Admin also defines fields and deletes a group', () => {
