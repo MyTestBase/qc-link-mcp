@@ -1,0 +1,47 @@
+name: publish
+
+# Publishes qc-link-mcp to npmjs when a GitHub release is published — BRD-INTEG-7 D-6/D-7, tracked on #15.
+#
+# No npm token: this uses npm trusted publishing (OIDC). The package's npmjs settings name this repo
+# and this file as its trusted publisher, and the `id-token: write` permission below is the credential.
+# Provenance is attached automatically, which is why the repository has to be public.
+#
+# The very first version is published by hand from the owner's machine — trusted publishing can only
+# be configured on a package that already exists.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships with npm 10.
+      - run: npm install -g npm@latest
+
+      - run: npm ci
+
+      # The release tag and package.json must agree, or the published version is not the tagged one.
+      - name: Check the tag matches package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::release tag v$tag does not match package.json version $version"
+            exit 1
+          fi
+
+      # prepublishOnly runs build, lint and the unit suite before anything is uploaded.
+      - run: npm publish --provenance --access public
