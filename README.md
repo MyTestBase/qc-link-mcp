@@ -213,7 +213,7 @@ QC-Link will accept for it. The 17 read tools never change anything.
 | `list_test_folders`, `list_test_cases`, `get_test_case` | read | Viewer | the folder tree, case lists and searches, one case in full |
 | `get_shared_steps` | read | Viewer | shared step groups and which cases use them |
 | `list_automation_links` | read | Viewer | links from cases to automated tests, with verification state |
-| `list_test_cycles`, `get_test_cycle` | read | Viewer | cycles and their results |
+| `get_test_cycle`, `list_test_cycles` | read | Viewer | cycles and their results |
 | `list_issues`, `get_issue` | read | Viewer | issues (defects) |
 | `list_custom_fields` | read | Viewer | a project's custom fields |
 | `qc_link_read` | read | Viewer | read-only escape hatch for any other `GET` under the API root |
