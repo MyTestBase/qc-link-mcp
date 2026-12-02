@@ -1,4 +1,4 @@
-# Plan: Shared steps end to end, and the case-sync gaps from innago-functional-cases
+# Plan: Shared steps end to end, and the case-sync gaps from example-functional-cases
 
 **Feature**: `135-shared-steps-sync-gaps` · **Spec**: [spec.md](./spec.md) (Approved, 0.1.1) · **Issue**: not yet created (`sibling_issue: null`) · **Sibling**: backend 135 (`../qc-link-backend/specs/135-shared-steps-sync-gaps/spec.md`, Approved 0.1.1) — Phase B only
 **Contracts**: [contracts/shared-step-tools.md](./contracts/shared-step-tools.md) · [contracts/case-tool-changes.md](./contracts/case-tool-changes.md)

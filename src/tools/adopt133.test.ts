@@ -20,7 +20,7 @@ const row = (n: number, over: Record<string, unknown> = {}): Record<string, unkn
     title: `Case ${n}`,
     folderId: 'f-1',
     labels: [`source:TC-${n}`],
-    sourceRepo: 'innago-functional-cases',
+    sourceRepo: 'example-functional-cases',
     sourceId: `TC-${n}`,
     ...over,
 });
@@ -33,23 +33,23 @@ describe('[FR-4] AC-4.1..4.7: finding cases on contract 2.24', () => {
         const { client, calls } = fakeClient({ ...side, [CASES]: ok({ data: [row(1)], total: 1 }) }, '2.24');
 
         const page = parse<{ items: Array<Record<string, unknown>>; total: number }>(
-            await listTestCases.run(client, { projectId: 'p1', sourceIdPrefix: 'TC-', sourceRepo: 'innago-functional-cases' })
+            await listTestCases.run(client, { projectId: 'p1', sourceIdPrefix: 'TC-', sourceRepo: 'example-functional-cases' })
         );
 
         const query = calls.find((c) => c.path === CASES)?.query;
-        expect(query).toMatchObject({ sourceIdPrefix: 'TC-', sourceRepo: 'innago-functional-cases', page: 1 });
+        expect(query).toMatchObject({ sourceIdPrefix: 'TC-', sourceRepo: 'example-functional-cases', page: 1 });
         expect(query?.labels).toBeUndefined();
         expect(calls.filter((c) => c.path === CASES)).toHaveLength(1);
         expect(page.total).toBe(1);
-        expect(page.items[0]).toMatchObject({ sourceId: 'TC-1', sourceRepo: 'innago-functional-cases', folderPath: ['Leases'] });
+        expect(page.items[0]).toMatchObject({ sourceId: 'TC-1', sourceRepo: 'example-functional-cases', folderPath: ['Leases'] });
     });
 
     it('[FR-4] AC-4.2: sourceRepo alone lists every case from that repository', async () => {
         const { client, calls } = fakeClient({ ...side, [CASES]: ok({ data: [row(1), row(2)], total: 2 }) }, '2.24');
 
-        const page = parse<{ total: number }>(await listTestCases.run(client, { projectId: 'p1', sourceRepo: 'innago-functional-cases' }));
+        const page = parse<{ total: number }>(await listTestCases.run(client, { projectId: 'p1', sourceRepo: 'example-functional-cases' }));
 
-        expect(calls.find((c) => c.path === CASES)?.query.sourceRepo).toBe('innago-functional-cases');
+        expect(calls.find((c) => c.path === CASES)?.query.sourceRepo).toBe('example-functional-cases');
         expect(page.total).toBe(2);
     });
 
@@ -104,9 +104,9 @@ describe('[FR-4] AC-4.1..4.7: finding cases on contract 2.24', () => {
 
     it('[FR-4] AC-4.3: get_test_case by sourceId resolves through QC-Link\'s filter; none is not found, several are ambiguous by key', async () => {
         const found = fakeClient({ ...side, [CASES]: ok({ data: [row(1)], total: 1 }), [`${CASES}/tc-1`]: ok(row(1)) }, '2.24');
-        const detail = parse<{ sourceId: string; sourceRepo: string }>(await getTestCase.run(found.client, { projectId: 'p1', sourceId: 'TC-1', sourceRepo: 'innago-functional-cases' }));
-        expect(found.calls[0]).toEqual({ path: CASES, query: { sourceId: 'TC-1', sourceRepo: 'innago-functional-cases', page: 1, limit: 100 } });
-        expect(detail).toMatchObject({ sourceId: 'TC-1', sourceRepo: 'innago-functional-cases' });
+        const detail = parse<{ sourceId: string; sourceRepo: string }>(await getTestCase.run(found.client, { projectId: 'p1', sourceId: 'TC-1', sourceRepo: 'example-functional-cases' }));
+        expect(found.calls[0]).toEqual({ path: CASES, query: { sourceId: 'TC-1', sourceRepo: 'example-functional-cases', page: 1, limit: 100 } });
+        expect(detail).toMatchObject({ sourceId: 'TC-1', sourceRepo: 'example-functional-cases' });
 
         const none = fakeClient({ [CASES]: ok({ data: [], total: 0 }) }, '2.24');
         expect(refusalOf(await getTestCase.run(none.client, { projectId: 'p1', sourceId: 'TC-1' })).reason).toBe('not_found');
@@ -133,8 +133,8 @@ describe('[FR-5] AC-5.1..5.5: a source ID written by this server is a real sourc
 
         const out = parse<{ created: boolean; sourceRepo: string }>(await createTestCase.run(fake.client, { projectId: 'p1', title: 'T', sourceId: 'TC-ACH-001' }));
 
-        expect(fake.writes[0]?.body).toMatchObject({ sourceRepo: 'innago-functional-cases', sourceId: 'TC-ACH-001', labels: ['source:TC-ACH-001'] });
-        expect(out.sourceRepo).toBe('innago-functional-cases');
+        expect(fake.writes[0]?.body).toMatchObject({ sourceRepo: 'example-functional-cases', sourceId: 'TC-ACH-001', labels: ['source:TC-ACH-001'] });
+        expect(out.sourceRepo).toBe('example-functional-cases');
     });
 
     it('[FR-5] AC-5.2: QC_LINK_SOURCE_REPO sets the repository, and blank falls back to the default', async () => {
@@ -146,7 +146,7 @@ describe('[FR-5] AC-5.1..5.5: a source ID written by this server is a real sourc
         configureSourceRepo('   ');
         const again = fakeWriteClient({ [CASES]: ok({ data: [], total: 0 }) }, { [`POST ${CASES}`]: made }, '2.24');
         await createTestCase.run(again.client, { projectId: 'p1', title: 'T', sourceId: 'A-1' });
-        expect(again.writes[0]?.body).toMatchObject({ sourceRepo: 'innago-functional-cases' });
+        expect(again.writes[0]?.body).toMatchObject({ sourceRepo: 'example-functional-cases' });
     });
 
     it('[FR-5] AC-5.3: a 409 SOURCE_ID_EXISTS is "already exists", names the source ID, and is not retried', async () => {
@@ -193,9 +193,9 @@ describe('[FR-5] AC-5.1..5.5: a source ID written by this server is a real sourc
 
         const out = parse<{ changed: string[]; sourceRepo: string }>(await updateTestCase.run(fake.client, { projectId: 'p1', sourceId: 'TC-1', title: 'Renamed' }));
 
-        expect(fake.writes[0]?.body).toMatchObject({ title: 'Renamed', sourceRepo: 'innago-functional-cases', sourceId: 'TC-1', expectedVersionNumber: 2 });
+        expect(fake.writes[0]?.body).toMatchObject({ title: 'Renamed', sourceRepo: 'example-functional-cases', sourceId: 'TC-1', expectedVersionNumber: 2 });
         expect(out.changed).toEqual(expect.arrayContaining(['title', 'sourceRepo', 'sourceId']));
-        expect(out.sourceRepo).toBe('innago-functional-cases');
+        expect(out.sourceRepo).toBe('example-functional-cases');
     });
 
     it('[FR-5] AC-5.1: update by sourceId does not re-send a pair the case already holds, and below 2.24 sends none', async () => {

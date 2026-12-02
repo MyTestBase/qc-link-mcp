@@ -70,8 +70,8 @@ describe('FR-1: write tools are offered only to a read-write token', () => {
             create_shared_step: { projectId: 'p1', name: 'Log in', steps: [{ action: 'Open the app' }] },
             update_shared_step: { projectId: 'p1', name: 'Log in', steps: [{ action: 'Open the app' }] },
             delete_shared_step: { projectId: 'p1', id: '11111111-2222-4333-8444-555555555555', confirmName: 'Log in' },
-            link_automation: { projectId: 'p1', testCaseId: 't1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
-            unlink_automation: { projectId: 'p1', testCaseId: 't1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
+            link_automation: { projectId: 'p1', testCaseId: 't1', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' },
+            unlink_automation: { projectId: 'p1', testCaseId: 't1', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' },
             verify_automation_links: { projectId: 'p1' },
         };
 

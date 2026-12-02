@@ -27,11 +27,11 @@ cat <<MSG
 
 qc-link-mcp $(node -p "require('./package.json').version") is built.
 
-1. Create a token in QC-Link: Settings -> API tokens  (dev: https://dev-qc-link.innago.com/settings?tab=pat)
+1. Create a token in QC-Link: Settings -> API tokens  (dev: https://qc-link.example.com/settings?tab=pat)
 2. Register it with Claude Code:
 
    claude mcp add qc-link \\
-     --env QC_LINK_URL=https://api-dev-qc-link.innago.com \\
+     --env QC_LINK_URL=https://api.your-qc-link.example.com \\
      --env QC_LINK_TOKEN=qclp_your_token_here \\
      -- $command_line
 

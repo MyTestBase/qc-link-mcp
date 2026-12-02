@@ -9,7 +9,7 @@ failed in the last cycle?"* without leaving your editor.
 
 With a **read** token it only reads: nothing it does can change anything in QC-Link. With a **read-write**
 token it can also **create test cycles, publish manual test results, and add or update test cases** — the
-workflow for QAs working from `innago-functional-cases` (see [Writing to QC-Link](#writing-to-qc-link)).
+workflow for QAs working from `example-functional-cases` (see [Writing to QC-Link](#writing-to-qc-link)).
 
 ---
 
@@ -63,7 +63,7 @@ restart your assistant. If QC-Link has moved to a contract this copy cannot read
 start and says so — update, do not work around it.
 
 **Any QC-Link instance.** The server has no built-in address: it works with whichever QC-Link you point
-`QC_LINK_URL` at (Innago, Taazaa, a self-hosted or local one). One token belongs to one instance, so to
+`QC_LINK_URL` at (a hosted, self-hosted or local one). One token belongs to one instance, so to
 use several, register the server once per instance under different names.
 
 ### 3. Tell your assistant about it
@@ -75,7 +75,7 @@ Environment variables:
 | `QC_LINK_TOKEN` | The token from step 1. Required. |
 | `QC_LINK_URL` | QC-Link's **API host** (the origin only, e.g. `https://api.your-qc-link.example.com`). The server asks `/.well-known/qc-link.json` there for the API path and for the link to the token page. |
 | `QC_LINK_API_URL` | QC-Link's API root, e.g. `https://your-qc-link/api/v1`. The alternative to `QC_LINK_URL`; it wins for requests when both are set. |
-| `QC_LINK_SOURCE_REPO` | Optional. The source repository the **source IDs** of cases this server writes belong to (QC-Link API contract 2.24+). Default `innago-functional-cases` (the name QC-Link's own backfill gave existing cases — set it to your own repository's name on another instance); blank means the default. Not a secret. |
+| `QC_LINK_SOURCE_REPO` | Optional. The source repository the **source IDs** of cases this server writes belong to (QC-Link API contract 2.24+). Default `example-functional-cases` (the name QC-Link's own backfill gave existing cases — set it to your own repository's name on another instance); blank means the default. Not a secret. |
 
 **Set either address, or both.** `QC_LINK_URL` is usually enough. Whatever QC-Link says about
 itself, **requests only ever go to the address you configured** — a different address in QC-Link's
@@ -91,7 +91,7 @@ claude mcp add qc-link \
 ```
 
 (Installed from a clone? Use `-- qc-link-mcp` instead of `-- npx -y qc-link-mcp`.) For a second instance, repeat
-with another name, e.g. `claude mcp add qc-link-taazaa …`.
+with another name, e.g. `claude mcp add qc-link-staging …`.
 
 **Claude Desktop** — add this to your `claude_desktop_config.json`. A desktop app does not see your
 shell's PATH, so use the absolute path `npm run setup` printed:
@@ -143,7 +143,7 @@ your role on the project, and a short list of things this server will not do at 
 |---|---|---|
 | Tools the assistant is offered | the **17 read tools** | the 17 read tools **plus 17 write tools** (34 in all) |
 | Can it change QC-Link? | **No.** No write tool is even offered, and QC-Link would refuse one anyway | **Yes**, within your project role (next table) |
-| Typical use | looking things up: what exists, what covers what, how a cycle went | pushing cases from `innago-functional-cases`, running cycles, recording results, managing shared steps |
+| Typical use | looking things up: what exists, what covers what, how a cycle went | pushing cases from `example-functional-cases`, running cycles, recording results, managing shared steps |
 
 ### 2. Your role on the project still decides
 
@@ -279,7 +279,7 @@ it **changes QC-Link**, and the assistant is told to say what it will change bef
 | `link_test_case_issues` | Links a case to issues (`add`) or unlinks it (`drop`), naming issues by id as `list_issues` returns them. An issue of another project, or one that does not exist, is named and not linked. Dropping removes only the link. Answers are read from QC-Link's own result on 2.23+. |
 | `create_shared_step` | Creates a **shared step group**: a name (unique in the project), an optional description and at least one step. Asking again for the same group creates nothing; the same name with different steps is never overwritten — it names the group that holds it and points at `update_shared_step`. Cases then use it with `{sharedStep: "<name or id>"}` in `steps` (see below). |
 | `update_shared_step` | Changes a group's name, description and steps, found by id or exact name; **the steps you send replace the whole list**, and leaving `steps` out keeps them as they are (a rename or a new description). Every case that uses the group changes with it, so while any case uses it nothing is written until the call is repeated with `confirmUsage` set to the number of cases (the refusal lists the first ten). Sending what the group already holds changes nothing. |
-| `link_automation` | Links a case to the automated test that covers it: a case id such as `TC-PO-EXP-0015` in a repository already registered in the project (`innago-playwright`). The case is named by id, key or source ID. The id must be `TC-<AREA>-NNNN` (uppercase, exactly four digits) and is never repaired; asking again creates nothing. A new link is `unverified` until verified. It never changes the case or its automation status |
+| `link_automation` | Links a case to the automated test that covers it: a case id such as `TC-PO-EXP-0015` in a repository already registered in the project (`example-playwright`). The case is named by id, key or source ID. The id must be `TC-<AREA>-NNNN` (uppercase, exactly four digits) and is never repaired; asking again creates nothing. A new link is `unverified` until verified. It never changes the case or its automation status |
 | `unlink_automation` | **The second thing this server deletes, narrowly.** Removes one link of one case, by repository and automation case id — never a case, a repository or a run. A link that is not there removes nothing. The case and its automation status are not changed (the answer warns if the status and the remaining links now disagree) |
 | `verify_automation_links` | Asks QC-Link to re-check every link in the project against the automation repository. Reports what was checked, valid and stale, and any repository QC-Link could not read (no access token or GitHub App on it) with the reason — those links are **not checked** and keep their state. Lists the stale links by case key |
 | `delete_shared_step` | **One of the two things this server deletes.** One group per call, by id, and only when `confirmName` is the group's exact name; QC-Link itself refuses a group that any case still uses (and the answer says how many, and where to read them). Needs the **Project Admin** role. The name can be reused afterwards. |
@@ -307,7 +307,7 @@ A case's **status** says *whether* it is automated; a **link** says *by which te
 never infers one from the other: it sets what you tell it to, and **warns** when the two disagree (a case marked
 `automated` with no link, a link on a `not_automated` case, a stale link). Nothing is changed because of a warning.
 
-- A link is the repository (its slug, such as `innago-playwright`, already **registered in the project's Automation tab**)
+- A link is the repository (its slug, such as `example-playwright`, already **registered in the project's Automation tab**)
   and the automation case id, which must be `TC-<AREA>-NNNN`: uppercase area segments and **exactly four digits**
   (`TC-PO-EXP-0015` is linkable; `TC-po-exp-0012` is refused, naming the rule). **On QC-Link API contract 2.27 or newer** the
   rule is wider, matching the ids the automation repositories really use: capital area segments, then a two-to-four-digit number
@@ -354,7 +354,7 @@ run cases again:
 `update_test_cycle_cases`, then start executing. Cases can be added the same way. A case that already has a
 result is never taken out of a cycle.
 
-### With `innago-functional-cases`
+### With `example-functional-cases`
 
 Ask in plain words, in the repo, with the QC-Link MCP connected:
 
@@ -366,7 +366,7 @@ Ask in plain words, in the repo, with the QC-Link MCP connected:
 
 How a case in the repository lands in QC-Link:
 
-| In `innago-functional-cases` | In QC-Link |
+| In `example-functional-cases` | In QC-Link |
 |---|---|
 | Heading ID (`TC-ADM-0300`) | the **source ID**, kept as the label `source:TC-ADM-0300`; QC-Link mints its own key |
 | Heading title | `title` |

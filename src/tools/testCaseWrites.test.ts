@@ -471,12 +471,12 @@ describe('FR-5: shared step references in update_test_case', () => {
  * argument is exactly what it was (AC-6.7). Link shapes mirror `AutomationLinkService.toView`.
  */
 const REPOS_136 = '/projects/p1/automation/repositories';
-const reposOk = ok({ success: true, data: [{ id: 'r-1', slug: 'innago-playwright' }] });
+const reposOk = ok({ success: true, data: [{ id: 'r-1', slug: 'example-playwright' }] });
 const linkRow = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
     id: 'l-1',
     testCaseId: 'tc-1',
     automationRepositoryId: 'r-1',
-    repositorySlug: 'innago-playwright',
+    repositorySlug: 'example-playwright',
     caseId: 'TC-PO-EXP-0015',
     verificationState: 'unverified',
     staleReason: null,
@@ -486,7 +486,7 @@ const linkRow = (over: Record<string, unknown> = {}): Record<string, unknown> =>
     ...over,
 });
 const LINKS_TC1 = `${CASES}/tc-1/automation-links`;
-const WANT = [{ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' }];
+const WANT = [{ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' }];
 
 interface WithLinks {
     created?: boolean;
@@ -505,10 +505,10 @@ describe('[136 FR-6] create_test_case with automationLinks', () => {
         );
         const view = parse<WithLinks>(await createTestCase.run(client, { projectId: 'p1', title: 'Renewal offer is shown', automationStatus: 'automated', automationLinks: WANT }));
         expect(view.created).toBe(true);
-        expect(view.links).toEqual([expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'linked', linkId: 'l-1' })]);
+        expect(view.links).toEqual([expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'linked', linkId: 'l-1' })]);
         expect(view.warnings).toEqual([]);
         expect(writes.map((w) => `${w.method} ${w.path}`)).toEqual([`POST ${CASES}`, `POST ${LINKS_TC1}`]);
-        expect(writes[1]?.body).toEqual({ repositorySlug: 'innago-playwright', caseId: 'TC-PO-EXP-0015' });
+        expect(writes[1]?.body).toEqual({ repositorySlug: 'example-playwright', caseId: 'TC-PO-EXP-0015' });
         // the case body does not carry the links, and automationStatus is exactly what the caller said (T-5)
         expect(writes[0]?.body).not.toHaveProperty('automationLinks');
         expect((writes[0]?.body as Record<string, unknown>).automationStatus).toBe('automated');
@@ -529,7 +529,7 @@ describe('[136 FR-6] create_test_case with automationLinks', () => {
                 projectId: 'p1',
                 title: 'x',
                 automationLinks: [
-                    { repo: 'innago-playwright', caseId: 'TC-FIN-PLACEPAY-030' },
+                    { repo: 'example-playwright', caseId: 'TC-FIN-PLACEPAY-030' },
                     { repo: 'in-playwright-mock', caseId: 'TC-EXP-0020' },
                 ],
             })

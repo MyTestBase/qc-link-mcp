@@ -19,11 +19,11 @@ current state is in [CLAUDE.md](../CLAUDE.md).
 > introspection says the token is `read_write`** (a read token, or an unknown permission, sees the 14 read
 > tools). `QcLinkClient` is still GET-only; writes go through `QcLinkWriteClient` (a subclass with `post`
 > and `put` only, the write guard first, **one attempt, never retried**). No tool deletes (retire =
-> `status: deprecated`). A case's `innago-functional-cases` ID is stored as the label `source:<id>`, and
+> `status: deprecated`). A case's `example-functional-cases` ID is stored as the label `source:<id>`, and
 > "already added" is confirmed by **exact** label match because QC-Link's `labels` filter is a substring
 > match. Per-token rate limit (300/min, **raised to 1000/min** by backend#705 / 124 AC-11.3 on 2026-11-02 — a QC-Link not yet updated still enforces 300) makes a case add (~3 requests) top out near 330 cases a minute (100 at 300/min); the
 > corpus-scale idempotent push (a backend sync endpoint, `BRD-INTEG-2.2.1/.2`) is the **next increment**, as
-> are test plans, automation, evidence and defects. Walked live on local `innago-local` (INLOC).
+> are test plans, automation, evidence and defects. Walked live on local `example-local` (INLOC).
 >
 > **Cycle status — feature `129-mcp-cycle-status` (2026-11-03, #40, spec 0.2.0 Approved)** — the write group is
 > now **six tools** (`src/tools/cycleStatusWrites.ts`; **seven** since amendment 0.4.0): `update_test_cycle_status` moves a cycle to `planned`,
@@ -54,12 +54,12 @@ current state is in [CLAUDE.md](../CLAUDE.md).
 > (pages up to about 85 rows fit; truncation is announced). Walked live on local QC-Link 2.22 (project W131): 100 cases in 1.6 s, a re-run all unchanged in 0.4 s.
 > **Backend 132 (merged 2026-11-04, API contract 2.23, qc-link-backend#718)** fixed the QC-Link gaps this feature worked around — link routes report `linked`/`unlinked`/`skipped`, a case update takes `customPropertiesPatch`, the case read carries `issues`, `GET /issues` takes `testCaseId`. **This server does not use them yet** (it still verifies by re-reading, merges custom values itself and scans issues); adopting them behind a contract gate is #50. `NEWEST_USED_CONTRACT` is unchanged.
 >
-> **Install path for Innago QAs (2026-11-02, #34) — and the only one, by owner ruling 2026-11-04: no npm publish and no public
-> repository for Innago; QAs clone this repo and use it with `innago-functional-cases`. Publishing is to be reconsidered only if
+> **Install path (2026-11-02, #34). Superseded 2026-12-02: the package is now on npm (`npx -y qc-link-mcp`) and the repo is public. Earlier ruling 2026-11-04: no npm publish and no public
+> repository; QAs clone this repo and use it with `example-functional-cases`. Publishing is to be reconsidered only if
 > the server is expanded to other projects.** QAs clone the
 > repo and run `npm run setup` (install, build via the `prepare` script, `npm link`, prints the `claude mcp add`
-> line); `npm run update` is `git pull --ff-only && npm ci`. The Innago instance is the **dev** QC-Link:
-> web `https://dev-qc-link.innago.com`, API host `https://api-dev-qc-link.innago.com` (contract 2.21 at the time
+> line); `npm run update` is `git pull --ff-only && npm ci`. The Acme instance is the **dev** QC-Link:
+> web `https://qc-link.example.com`, API host `https://api.your-qc-link.example.com` (contract 2.21 at the time
 > of writing), configured with `QC_LINK_URL`. `scripts/setup.sh` never escalates: if `npm link` cannot write the
 > global prefix it prints the absolute-path form instead.
 >
@@ -104,7 +104,7 @@ current state is in [CLAUDE.md](../CLAUDE.md).
 > `CONTRACT_FEATURES`) must treat any later major as having it.
 >
 > **BRD status (as of 2026-10-22, owner ruling 2026-10-22 (in session))** — `BRD-INTEG-2` **1.3.0**: §2.1 and §2.3–§2.7
-> Approved, and the §2.2 amendment (§3.1, `BRD-INTEG-2.2.1`–`2.2.10`, the `innago-functional-cases`
+> Approved, and the §2.2 amendment (§3.1, `BRD-INTEG-2.2.1`–`2.2.10`, the `example-functional-cases`
 > push/cycle/results workflow, sequenced as §11 W0–W5) is now **Approved** too — the owner confirmed
 > **D-W3** (refuse `blocked` by name), **D-W4** (evidence as a link; attachments W2), **D-W5** (the
 > QC-Link edit wins unless the preview names the conflict and the user opts in) and **D-W6** (defect
@@ -115,6 +115,6 @@ current state is in [CLAUDE.md](../CLAUDE.md).
 > (`LICENSE` added, `package.json` `"license": "MIT"`), D-8 (one process per instance, `--profile`),
 > D-9 (publish once, after P3) and D-11 (release tracking: **#15**). It carries npm publishing
 > (unscoped `qc-link-mcp`, public npmjs, provenance) — the vehicle for `T5.3`, which is now **not pursued**: **owner
-> ruling 2026-11-04 — publishing to npm and making the repository public are not needed for Innago** (clone and link
+> ruling 2026-11-04 — publishing to npm and making the repository public are not needed for Acme** (clone and link
 > instead; revisit if the server is expanded to other projects). Nothing has been published, and it is still never
 > done from a session.

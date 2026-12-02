@@ -1,7 +1,7 @@
-# Tasks: Shared steps end to end, and the case-sync gaps from innago-functional-cases
+# Tasks: Shared steps end to end, and the case-sync gaps from example-functional-cases
 
 **Feature**: `135-shared-steps-sync-gaps` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md) · **Contracts**: [contracts/](./contracts/)
-**Issue**: [qc-link-mcp#56](https://github.com/innago-property-management/qc-link-mcp/issues/56) (board 45, milestone `135 — shared-steps-sync-gaps`) · **Backend**: 135 (`../qc-link-backend/specs/135-shared-steps-sync-gaps/spec.md`, Approved) — Phase B only, contract 2.25
+**Issue**: [qc-link-mcp#56](https://github.com/MyTestBase/qc-link-mcp/issues/56) (board 45, milestone `135 — shared-steps-sync-gaps`) · **Backend**: 135 (`../qc-link-backend/specs/135-shared-steps-sync-gaps/spec.md`, Approved) — Phase B only, contract 2.25
 
 ## Gate legend
 
@@ -154,7 +154,7 @@ Derived from the checkboxes above (Principle VIII): every task T1.1–T5.V is `[
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended. Phase B needs QC-Link contract 2.25 or newer; Phase A needs none.

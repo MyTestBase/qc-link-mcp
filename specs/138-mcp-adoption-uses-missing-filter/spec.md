@@ -3,14 +3,14 @@ feature: "138"
 slug: mcp-adoption-uses-missing-filter
 version: 0.1.1
 status: Implemented        # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
-approved_by: vishal.tyagi@taazaa.com
+approved_by: maintainer@example.com
 approved_on: 2026-11-12   # owner approved in session with decisions as drafted
 brd_sources: [BRD-INTEG-2]
 repo_role: mcp
 sibling_repo: qc-link-backend   # the API half: 138-source-id-missing-filter (contract 2.28)
 sibling_spec: ../qc-link-backend/specs/138-source-id-missing-filter/spec.md
-sibling_issue: innago-property-management/qc-link-backend#754
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-backend#754
+owner: maintainer@example.com
 last_updated: 2026-11-12
 ---
 

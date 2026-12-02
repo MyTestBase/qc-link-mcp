@@ -1,6 +1,6 @@
 # Plan: MCP Case Sync — read cases in full, find them by source ID, move them, push them in bulk, link them, give them custom fields
 
-**Feature**: `131-mcp-case-sync` · **Spec**: [spec.md](./spec.md) (Review, 0.1.0) · **Issue**: innago-property-management/qc-link-mcp#48
+**Feature**: `131-mcp-case-sync` · **Spec**: [spec.md](./spec.md) (Review, 0.1.0) · **Issue**: MyTestBase/qc-link-mcp#48
 
 ## Architecture
 

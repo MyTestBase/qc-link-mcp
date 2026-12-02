@@ -1,7 +1,7 @@
 # Tasks: MCP Case Sync — read cases in full, find them by source ID, move them, push them in bulk, link them, give them custom fields
 
 **Feature**: `131-mcp-case-sync` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#48 (closed) · **Merged** as #49 (`ce77e35`, 2026-11-04) · **Adopted by**: `134-mcp-adopt-132-133` (#50, merged #53, 2026-11-05) — backend 132 and 133
+**Issue**: MyTestBase/qc-link-mcp#48 (closed) · **Merged** as #49 (`ce77e35`, 2026-11-04) · **Adopted by**: `134-mcp-adopt-132-133` (#50, merged #53, 2026-11-05) — backend 132 and 133
 
 ## Gate legend
 
@@ -79,13 +79,13 @@ Tasks marked **[P]** may run in parallel (different files, no shared state).
 - [x] **T6.V** — `NFR-2`, `NFR-4`, all FRs — live walk through a real MCP client against QC-Link on dev/local: read-token refusal, Viewer refusal, 100-case batch timed, second batch all `unchanged`, move, custom field, requirement and issue links verified in the web app; BDD scenarios recorded in `manual_tests_bdd.md`
   - [x] spec · [~] impl (N/A: verification) · [~] unit (N/A: verification) · [!] integration (no tests/integration file added; the live walks drove the same calls against a real QC-Link, as in 128/129) · [~] bdd (N/A: the live-walk record above is the scenario evidence, as in 128/129) · [~] k6 (N/A: no HTTP surface) · [~] e2e (N/A: no UI) · [x] live · [!] 9 (not pursued — owner ruling 2026-11-04, see "Gate 9 — owner ruling" at the end of this file)
   - files: none (verification)
-  - evidence: every scenario walked live on 2026-11-04 through a real MCP client (stdio, `node dist/index.js`) against local QC-Link 2.22 (local Docker Postgres confirmed by the backend's :5432 socket; throwaway user `walk131`, project W131, read and read-write tokens, 3 requirements and 2 issues made through the API). Per-task evidence is on T1.1–T5.1. Summary: reads by source ID/label/prefix and full case (T1); move (T2); 3 custom fields defined, values set and merged (T3); requirement and issue links add/drop with read-back (T4); **NFR-2** 100 new cases 1,566 ms, identical re-run 403 ms all unchanged, final re-sync of 96 cases all unchanged, 12 requests/min nowhere near 1,000; **NFR-1** preview before a 100-case write, READ token offered 15 tools and none that write, calling a write tool anyway → "Tool … not found"; **NFR-3** sync answer 9.5 KB for 100 cases; **NFR-4** the cases, folders, fields and links exist in QC-Link under the walk user (web app not opened: not browsed). Not exercised live: a Viewer-role write refusal (no Viewer user was made; the 403 path is unit-tested for every write tool) and Project-Admin refusal of `define_custom_field`. **Fixtures to clean:** user walk131@example.com (promoted to super_admin and company_admin of Taazaa in the local DB), project W131 with ~110 cases, two tokens — the tokens are to be revoked.
+  - evidence: every scenario walked live on 2026-11-04 through a real MCP client (stdio, `node dist/index.js`) against local QC-Link 2.22 (local Docker Postgres confirmed by the backend's :5432 socket; throwaway user `walk131`, project W131, read and read-write tokens, 3 requirements and 2 issues made through the API). Per-task evidence is on T1.1–T5.1. Summary: reads by source ID/label/prefix and full case (T1); move (T2); 3 custom fields defined, values set and merged (T3); requirement and issue links add/drop with read-back (T4); **NFR-2** 100 new cases 1,566 ms, identical re-run 403 ms all unchanged, final re-sync of 96 cases all unchanged, 12 requests/min nowhere near 1,000; **NFR-1** preview before a 100-case write, READ token offered 15 tools and none that write, calling a write tool anyway → "Tool … not found"; **NFR-3** sync answer 9.5 KB for 100 cases; **NFR-4** the cases, folders, fields and links exist in QC-Link under the walk user (web app not opened: not browsed). Not exercised live: a Viewer-role write refusal (no Viewer user was made; the 403 path is unit-tested for every write tool) and Project-Admin refusal of `define_custom_field`. **Fixtures to clean:** user walk131@example.com (promoted to super_admin and company_admin of Acme in the local DB), project W131 with ~110 cases, two tokens — the tokens are to be revoked.
 
 ---
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended.
@@ -95,7 +95,7 @@ Principle XII of the constitution still says "published release" and has not bee
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended.

@@ -7,8 +7,8 @@ brd_sources: [BRD-<AREA>-<n>]
 repo_role: mcp
 sibling_repo: null       # qc-link-frontend, when this feature has a UI half
 sibling_spec: null       # ../qc-link-frontend/specs/NNN-<slug>/spec.md
-sibling_issue: null      # innago-property-management/qc-link-frontend#NN
-owner: vishal.tyagi@taazaa.com
+sibling_issue: null      # example-org/qc-link-frontend#NN
+owner: maintainer@example.com
 last_updated: YYYY-MM-DD
 ---
 

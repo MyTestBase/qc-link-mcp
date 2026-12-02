@@ -7,8 +7,8 @@ brd_sources: [BRD-INTEG-2, BRD-AUTOMATION-1]
 repo_role: mcp
 sibling_repo: qc-link-backend   # and the third half in the other client repo, same NNN
 sibling_spec: ../../../qc-link-backend/specs/137-automation-case-id-shapes/spec.md
-sibling_issue: innago-property-management/qc-link-backend#750
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-backend#750
+owner: maintainer@example.com
 last_updated: 2026-11-12
 ---
 
@@ -21,7 +21,7 @@ last_updated: 2026-11-12
 QC-Link's backend feature `137-automation-case-id-shapes` widens the automation case id it accepts when a
 test case is linked to an automated test: from exactly `TC-<AREA>-NNNN` to capital area segments, a
 two-to-four-digit number and an optional letter (`MC-AT-07`, `AEA-01`, `TC-EXP-0076a`, `TC-POA-SET-0003B`).
-Survey 2026-11-12: `innago-playwright` and `innago-performance` already fit; 715 of `in-playwright-mock`'s
+Survey 2026-11-12: `example-playwright` and `example-performance` already fit; 715 of `in-playwright-mock`'s
 ~1,900 case ids do not. This half makes the MCP server accept the same shapes, **only against a QC-Link that does** (API
 contract 2.27), so it never promises a link an older server will refuse.
 

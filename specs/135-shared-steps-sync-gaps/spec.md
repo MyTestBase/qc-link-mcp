@@ -3,18 +3,18 @@ feature: "135"
 slug: shared-steps-sync-gaps
 version: 0.1.2
 status: Approved         # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
-approved_by: vishal.tyagi@taazaa.com
+approved_by: maintainer@example.com
 approved_on: 2026-11-05   # owner approved in session, with every recommendation as drafted (MCP D-1..D-3; backend D-1, D-2)
 brd_sources: [BRD-INTEG-2]
 repo_role: mcp
 sibling_repo: qc-link-backend   # the API half of Phase B; Phase A needs no backend change
 sibling_spec: ../qc-link-backend/specs/135-shared-steps-sync-gaps/spec.md
-sibling_issue: innago-property-management/qc-link-backend#737
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-backend#737
+owner: maintainer@example.com
 last_updated: 2026-11-05
 ---
 
-# Specification: Shared steps end to end, and the case-sync gaps from innago-functional-cases
+# Specification: Shared steps end to end, and the case-sync gaps from example-functional-cases
 
 > Written for business stakeholders. **WHAT** users need and **WHY** — never HOW. No frameworks, no
 > table names, no endpoints in this document's requirements (the API surface section is a summary of
@@ -23,7 +23,7 @@ last_updated: 2026-11-05
 
 ## 1. Overview
 
-The `innago-functional-cases` repository is about to write its whole case corpus into QC-Link through
+The `example-functional-cases` repository is about to write its whole case corpus into QC-Link through
 this server. Its first real use reported twelve gaps. Checked against QC-Link 2.24 and this server's
 `main` on 2026-11-05, they fall into four groups, and this feature closes the ones that block that work:
 
@@ -365,6 +365,6 @@ Tasks and tests are assigned by `/speckit.tasks`; every requirement below must g
 
 | Spec | Date | Req | Change | Why |
 |---|---|---|---|---|
-| 0.1.0 | 2026-11-05 | — | initial draft | gaps reported by innago-functional-cases; owner asked for full shared-step CRUD |
+| 0.1.0 | 2026-11-05 | — | initial draft | gaps reported by example-functional-cases; owner asked for full shared-step CRUD |
 | 0.1.1 | 2026-11-05 | — | approved by the owner with all recommended decisions | no behaviour change |
 | 0.1.2 | 2026-11-05 | FR-2 | clarification: name limit is 255; duplicate names are pre-checked because QC-Link answers them with a 500 | found while planning |

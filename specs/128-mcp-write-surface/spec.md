@@ -8,9 +8,9 @@ repo_role: mcp
 sibling_repo: null       # MCP-only increment (TD-1); the paired backend sync is a later feature
 sibling_spec: null
 sibling_issue: null
-owner: vishal.tyagi@taazaa.com
+owner: maintainer@example.com
 last_updated: 2026-11-11
-approved_by: vishal.tyagi@taazaa.com
+approved_by: maintainer@example.com
 approved_on: 2026-11-11   # re-approved by the owner in session after the 0.4.0 amendment (136 D-1); 2026-11-05 for 0.2.0 / 0.3.0 (135 D-1, D-2); first approved 2026-11-02
 ---
 
@@ -21,8 +21,8 @@ approved_on: 2026-11-11   # re-approved by the owner in session after the 0.4.0 
 
 ## 1. Overview
 
-Innago's QAs author test cases in `innago-functional-cases`, run them, and record what happened.
-QC-Link — the **dev** instance, `https://dev-qc-link.innago.com` — is where those cases and their runs
+Acme's QAs author test cases in `example-functional-cases`, run them, and record what happened.
+QC-Link — the **dev** instance, `https://qc-link.example.com` — is where those cases and their runs
 are meant to be kept. Today the MCP server can only **read** QC-Link, so every cycle, result and case
 edit still means leaving the assistant for a browser.
 
@@ -46,7 +46,7 @@ write tool at all.
   its status to deprecated.
 - The `blocked` result. QC-Link has no such outcome; a result named `blocked` is refused by name, never
   mapped to another outcome.
-- Making QC-Link the authoring home of the cases. `innago-functional-cases` stays the source of truth.
+- Making QC-Link the authoring home of the cases. `example-functional-cases` stays the source of truth.
 - Acting as anyone but the token's owner. There is no executor field; the executor is always the user.
 
 ## 3. User Scenarios
@@ -63,7 +63,7 @@ run and its result without me retyping them.
 3. Given a cycle, when the QA says "TC-12 passed, TC-13 failed because the amount is wrong", then each
    result is recorded against the right case in that cycle, attributed to the QA, and the cycle's totals
    move.
-4. Given a case written in `innago-functional-cases`, when the QA asks to add it to QC-Link, then it is
+4. Given a case written in `example-functional-cases`, when the QA asks to add it to QC-Link, then it is
    created in the right folder with its steps; asking again does not create a second one.
 
 ### Edge cases
@@ -83,7 +83,7 @@ run and its result without me retyping them.
 | 2 | What decides whether write tools exist | **The token's permission alone** (`read_write`) | Also an explicit opt-in setting | One thing for a QA to get right; the API already refuses a read token for every write. This is the BRD's W5 end state | user 2026-11-02 |
 | 3 | Where write tools live | A **separate write group**, loaded only for a read-write token; the read group stays 14 tools | Raising the single cap of 15 | Keeps the reason for the cap (a model choosing among too many tools) | `BRD-INTEG-2` §2.5, Appendix C |
 | 4 | Retrying a write | **Never automatically.** A 429 or timeout is reported with what is known and the caller decides | Bounded retry as for reads | A retried create can duplicate; results are idempotent only when the caller gives them an id | constitution hard rule 6 |
-| 5 | Source ID of a case | The `innago-functional-cases` ID (`TC-ACH-001`) is stored on the QC-Link case as a **label** `source:<id>`; "already added" means a case with exactly that label exists in the project (the list filter is a substring match, so the tool confirms the exact label) | A new column (backend change); matching by title | Works on today's API and keeps the source ID visible in QC-Link; the backend's own source-ID column arrives with the bulk-sync increment | assumed — **flag for review** |
+| 5 | Source ID of a case | The `example-functional-cases` ID (`TC-ACH-001`) is stored on the QC-Link case as a **label** `source:<id>`; "already added" means a case with exactly that label exists in the project (the list filter is a substring match, so the tool confirms the exact label) | A new column (backend change); matching by title | Works on today's API and keeps the source ID visible in QC-Link; the backend's own source-ID column arrives with the bulk-sync increment | assumed — **flag for review** |
 | 6 | Cycle dates when the QA gives none | Start **today**, end **14 days later** | Refuse until given; leave empty | QC-Link requires both dates; a default a QA can read and change beats a refusal on a field they do not care about | assumed — **flag for review** |
 | 7 | Where a pushed case lands | `persona › module › feature` becomes a folder path that is **created if missing and never renamed, moved or removed** | Case in the project root | `BRD-INTEG-2.2.3` | `BRD-INTEG-2` §3.1 |
 
@@ -188,13 +188,13 @@ A write is exactly as permitted as the same action by that user in QC-Link, and 
 ### FR-7 · v1.0 · Active
 **Priority**: Must · **Source**: BRD-INTEG-2.7 · **Since**: 0.1.0 · **Changed**: 0.1.0 (2026-11-02)
 
-A QA can learn the write workflow from the documentation alone, including how `innago-functional-cases`
+A QA can learn the write workflow from the documentation alone, including how `example-functional-cases`
 maps onto it.
 
 **Acceptance criteria**
 - AC-7.1 · The README describes creating a read-write token, the three workflows (cycle, results, case),
   what each refusal means, and what the write tools will not do.
-- AC-7.2 · The README maps a case in `innago-functional-cases` (ID, title, preconditions, steps with
+- AC-7.2 · The README maps a case in `example-functional-cases` (ID, title, preconditions, steps with
   `||`, expected result, priority, labels, automation, retired) onto the case tool's fields, and a
   `results.csv` row onto a result.
 - AC-7.3 · The description of each write tool says when to use it and when not to, and that it changes
@@ -229,7 +229,7 @@ maps onto it.
 
 - **SC-1**: A QA says "create a cycle for these 12 cases", then "TC-3 failed, the rest passed"; QC-Link
   shows the cycle with 11 passed and 1 failed, each result by that QA, with no browser.
-- **SC-2**: A case from `innago-functional-cases` is added once; asking again creates no duplicate.
+- **SC-2**: A case from `example-functional-cases` is added once; asking again creates no duplicate.
 - **SC-3**: A QA with a read token cannot make the assistant change anything, and is told why.
 
 ## 8. API Surface
@@ -277,7 +277,7 @@ needs no cookie handshake.
 - The token is never logged or returned. A write is never retried.
 - Audit: QC-Link's audit subscriber records each insert and update against the user; results carry the
   assistant origin (NFR-3).
-- `innago-functional-cases` contains shared QA login fixtures; no tool reads or sends them.
+- `example-functional-cases` contains shared QA login fixtures; no tool reads or sends them.
 
 ## 11. Traceability Matrix
 
@@ -311,8 +311,8 @@ needs no cookie handshake.
 
 | Spec | Date | Req | Change | Why |
 |---|---|---|---|---|
-| 0.1.0 | 2026-11-02 | — | initial draft, for the owner's review | Owner asked for QAs to create cycles, publish results and add/update cases through the MCP against dev QC-Link, using innago-functional-cases; TD-1 and TD-2 decided by the owner 2026-11-02 |
-| 0.1.1 | 2026-11-02 | — | status Approved; TD-5 and TD-6 stand as written | Owner approval in session 2026-11-02 ("Spec approved"); validation project is the local `innago-local` project |
+| 0.1.0 | 2026-11-02 | — | initial draft, for the owner's review | Owner asked for QAs to create cycles, publish results and add/update cases through the MCP against dev QC-Link, using example-functional-cases; TD-1 and TD-2 decided by the owner 2026-11-02 |
+| 0.1.1 | 2026-11-02 | — | status Approved; TD-5 and TD-6 stand as written | Owner approval in session 2026-11-02 ("Spec approved"); validation project is the local `example-local` project |
 | 0.1.2 | 2026-11-02 | — | Clarification, no requirement changed: NFR-2 quotes the per-token allowance as 1000 requests/minute (was 300). The front-matter version had lagged the 0.1.1 row and now matches | backend#705 raised the limit after the live walk showed 300 capped a case push near 100/min |
 | 0.2.0 | 2026-11-05 | FR-6 | AC-6.4: "no tool deletes" becomes "no tool deletes except `delete_shared_step`" (one group per call, exact-name confirmation, refused by QC-Link while in use, Project Admin) | Feature 135 decision D-2, owner-approved 2026-11-05 (full CRUD on shared step groups, narrowly). Behaviour change, so status returns to Review for the owner to re-confirm Approved |
 | 0.3.0 | 2026-11-05 | NFR-1 | "no tool can delete" becomes "no tool can delete except `delete_shared_step`", matching AC-6.4 as amended in 0.2.0 | Owner instruction 2026-11-05: update the references now that shared step deletion is allowed (feature 135 D-2); NFR-1 had been left contradicting AC-6.4 |

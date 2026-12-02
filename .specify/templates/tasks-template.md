@@ -1,7 +1,7 @@
 # Tasks: <Feature Title>
 
 **Feature**: `<NNN>-<slug>` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#<n>
+**Issue**: MyTestBase/qc-link-mcp#<n>
 
 ## Gate legend
 

@@ -127,7 +127,7 @@ Then each is refused by name with the contract needed, and sourceId still works 
 ```gherkin
 Given a read-write token, QC-Link 2.24
 When I create_test_case with sourceId TC-X-001
-Then the request carries sourceRepo innago-functional-cases, sourceId TC-X-001 and the label source:TC-X-001
+Then the request carries sourceRepo example-functional-cases, sourceId TC-X-001 and the label source:TC-X-001
 ```
 **Result**: ☐ Pass ☐ Fail — *tester, date, notes* (proves FR-5)
 

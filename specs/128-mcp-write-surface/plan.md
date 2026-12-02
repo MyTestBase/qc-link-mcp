@@ -30,8 +30,8 @@ tool (write group) ──► QcLinkWriteClient ──► QC-Link REST API
    default dates), `record_test_results` (per-item outcomes, `blocked` refused by name, cycle totals). (FR-2, FR-3)
 3. **Cases** — `create_test_case` (folder path ensured, source-ID label with exact-match confirmation,
    steps), `update_test_case` (diff before write, version check, source label preserved). (FR-4, FR-5)
-4. **Docs and verification** — README writing section and `innago-functional-cases` mapping (FR-7);
-   live walk through a real MCP client on the local `innago-local` project.
+4. **Docs and verification** — README writing section and `example-functional-cases` mapping (FR-7);
+   live walk through a real MCP client on the local `example-local` project.
 
 ## Decisions made while planning
 

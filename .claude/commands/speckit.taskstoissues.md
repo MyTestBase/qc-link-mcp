@@ -24,11 +24,11 @@ follow it rather than improvising here.
 3. Confirm the remote is this repository:
 
    ```bash
-   git config --get remote.origin.url    # must resolve to innago-property-management/qc-link-backend
+   git config --get remote.origin.url    # must resolve to example-org/qc-link-backend
    ```
 
    > [!CAUTION]
-   > ONLY PROCEED IF THE REMOTE IS `innago-property-management/qc-link-backend`. Never create issues
+   > ONLY PROCEED IF THE REMOTE IS `example-org/qc-link-backend`. Never create issues
    > in another repository.
 
 4. **One issue per feature in this repo** ([`qc-issue`](../skills/qc-issue/SKILL.md) — "Issue
@@ -45,11 +45,11 @@ follow it rather than improvising here.
 6. Create it:
 
    ```bash
-   gh issue create --repo innago-property-management/qc-link-backend \
-     --title "<type>: <what changes>" --body-file <file> --assignee vishaltyagi-tz \
+   gh issue create --repo example-org/qc-link-backend \
+     --title "<type>: <what changes>" --body-file <file> --assignee example-user \
      --label "enhancement,status:ready,feature:<NNN>-<slug>"
 
-   gh project item-add 45 --owner innago-property-management --url <issue-url>
+   gh project item-add 45 --owner acme-property-management --url <issue-url>
    ```
 
    The body must carry the required sections from `qc-issue`: Requirement (BRD, FR/NFR, spec path,
@@ -65,7 +65,7 @@ follow it rather than improvising here.
    options change:
 
    ```bash
-   gh project field-list 45 --owner innago-property-management --format json \
+   gh project field-list 45 --owner acme-property-management --format json \
      | jq -r '.fields[] | select(.name=="Status") | .options[] | "\(.id)  \(.name)"'
    ```
 

@@ -1,7 +1,7 @@
 # Tasks: Automation case id shapes (mcp)
 
 **Feature**: `137-automation-case-id-shapes` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#67
+**Issue**: MyTestBase/qc-link-mcp#67
 
 ## Gate legend
 

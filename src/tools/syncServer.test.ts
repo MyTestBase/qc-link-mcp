@@ -106,7 +106,7 @@ describe('[FR-6] AC-6.1..6.7 / NFR-1: the sync call on contract 2.24', () => {
         expect(w.requests.length).toBeLessThanOrEqual(3);
         const real = w.fake.writes[1]?.body as Body;
         expect(real.dryRun).toBeUndefined();
-        expect(real.sourceRepo).toBe('innago-functional-cases');
+        expect(real.sourceRepo).toBe('example-functional-cases');
         expect(real.cases).toHaveLength(200);
     });
 
@@ -280,7 +280,7 @@ describe('[FR-7] AC-7.1..7.7: the adoption pass', () => {
         currentVersionNumber: 2,
         ...over,
     });
-    const adoptedRow = (n: number): Record<string, unknown> => labelOnly(n, { sourceId: `A-${n}`, sourceRepo: 'innago-functional-cases' });
+    const adoptedRow = (n: number): Record<string, unknown> => labelOnly(n, { sourceId: `A-${n}`, sourceRepo: 'example-functional-cases' });
 
     it('[FR-7] AC-7.1 / AC-7.2 / AC-7.3: label-only cases get their pair before the sync, the count is reported, and a second sync makes no adoption read', async () => {
         const w = wire({ reads: { [CASES]: ok({ data: [labelOnly(1), labelOnly(2), adoptedRow(3)], total: 3 }) }, answer: (body, dry) => allAs(body, 'unchanged', dry) });
@@ -289,7 +289,7 @@ describe('[FR-7] AC-7.1..7.7: the adoption pass', () => {
 
         expect(done.adopted).toBe(2);
         expect(w.requests).toEqual([`GET ${CASES}`, `PUT ${CASES}/tc-1`, `PUT ${CASES}/tc-2`, `POST ${SYNC}`]);
-        expect(w.fake.writes[0]).toEqual({ method: 'PUT', path: `${CASES}/tc-1`, body: { sourceRepo: 'innago-functional-cases', sourceId: 'A-1', expectedVersionNumber: 2 } });
+        expect(w.fake.writes[0]).toEqual({ method: 'PUT', path: `${CASES}/tc-1`, body: { sourceRepo: 'example-functional-cases', sourceId: 'A-1', expectedVersionNumber: 2 } });
 
         w.requests.length = 0;
         const second = parse<Done>(await syncTestCases.run(w.fake.client, { projectId: 'p1', cases: newCases(3, 'A') }));
@@ -418,7 +418,7 @@ describe('[FR-1] [FR-2] [FR-3] (138): the adoption pass on contract 2.28 reads o
         currentVersionNumber: 2,
         ...over,
     });
-    const adoptedRow = (n: number): Record<string, unknown> => labelOnly(n, { sourceId: `A-${n}`, sourceRepo: 'innago-functional-cases' });
+    const adoptedRow = (n: number): Record<string, unknown> => labelOnly(n, { sourceId: `A-${n}`, sourceRepo: 'example-functional-cases' });
 
     it('[FR-1] AC-1.1 / AC-1.2 / NFR-1: an already-adopted project of any size takes one narrowed read, no adoption, and the sync proceeds in 3 requests', async () => {
         // QC-Link answers the narrowed read with nothing: the project's 4,900 cases all have a source ID
@@ -438,7 +438,7 @@ describe('[FR-1] [FR-2] [FR-3] (138): the adoption pass on contract 2.28 reads o
         const done = parse<Done>(await syncTestCases.run(w.fake.client, { projectId: 'p1', cases: newCases(3, 'A') }));
 
         expect(done.adopted).toBe(2);
-        expect(w.fake.writes[0]).toEqual({ method: 'PUT', path: `${CASES}/tc-1`, body: { sourceRepo: 'innago-functional-cases', sourceId: 'A-1', expectedVersionNumber: 2 } });
+        expect(w.fake.writes[0]).toEqual({ method: 'PUT', path: `${CASES}/tc-1`, body: { sourceRepo: 'example-functional-cases', sourceId: 'A-1', expectedVersionNumber: 2 } });
     });
 
     it('[FR-1] AC-1.4: a row that already has a source ID is never written, even if a server ignored the filter', async () => {

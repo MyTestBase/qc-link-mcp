@@ -1,7 +1,7 @@
 # Tasks: MCP Personal Access Token Handling
 
 **Feature**: `124-pat-token-handling` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#21
+**Issue**: MyTestBase/qc-link-mcp#21
 **Siblings**: backend `qc-link-backend#601` · frontend `qc-link-frontend#314`
 **Functional cases**: [`../functional/token-handling/functional-cases.md`](../functional/token-handling/functional-cases.md)
 
@@ -164,7 +164,7 @@ for T1.1-T4.3 stay `[ ]` until gate 9 closes. All acceptance criteria are met, i
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended.

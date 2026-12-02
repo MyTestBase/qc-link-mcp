@@ -2,7 +2,7 @@
   "name": "qc-link-mcp",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "MCP server over QC-Link \u2014 read test cases, cycles, executions, requirements and issues from an AI assistant (read and write, for any QC-Link instance)",
+  "description": "MCP server over QC-Link — read test cases, cycles, executions, requirements and issues from an AI assistant (read and write, for any QC-Link instance)",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -62,5 +62,6 @@
     "tsx": "^4.16.0",
     "typescript": "^5.5.0",
     "vitest": "^3.2.6"
-  }
+  },
+  "author": "MyTestBase"
 }

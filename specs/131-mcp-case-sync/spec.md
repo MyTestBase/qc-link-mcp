@@ -3,14 +3,14 @@ feature: "131"
 slug: mcp-case-sync
 version: 0.1.4
 status: Approved        # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
-approved_by: vishal.tyagi@taazaa.com
+approved_by: maintainer@example.com
 approved_on: 2026-11-04   # owner approved in session
 brd_sources: [BRD-INTEG-2]
 repo_role: mcp
 sibling_repo: null       # MCP-only. Every capability used already exists in QC-Link's API (R&D 2026-11-04)
 sibling_spec: null
 sibling_issue: null
-owner: vishal.tyagi@taazaa.com
+owner: maintainer@example.com
 last_updated: 2026-11-05
 ---
 

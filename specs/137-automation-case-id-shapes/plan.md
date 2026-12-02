@@ -1,7 +1,7 @@
 # Implementation Plan: Automation case id shapes (mcp)
 
 **Feature**: `137-automation-case-id-shapes` · **Spec**: [spec.md](./spec.md) — `Approved` 2026-11-12
-**Branch**: `feat/137-automation-case-id-shapes` · **Issue**: innago-property-management/qc-link-mcp#67
+**Branch**: `feat/137-automation-case-id-shapes` · **Issue**: MyTestBase/qc-link-mcp#67
 
 ## Constitution check
 
@@ -53,4 +53,4 @@ None.
 
 | Item | Requirement | Reason | Decided by |
 |---|---|---|---|
-| Corpus profile discovery for `innago-playwright` stays four-digit | — | its corpus is four-digit | spec 137 §2 |
+| Corpus profile discovery for `example-playwright` stays four-digit | — | its corpus is four-digit | spec 137 §2 |

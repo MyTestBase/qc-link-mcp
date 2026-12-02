@@ -1,6 +1,6 @@
 # qc-link-mcp — Claude Operating Manual
 
-**qc-link-mcp** is the **MCP server over QC-Link** — Innago's Quality Control & Project Management
+**qc-link-mcp** is the **MCP server over QC-Link** — Acme's Quality Control & Project Management
 platform. It lets a QA read test cases, folders, cycles, executions, requirements and issues from
 inside an AI assistant, without leaving the editor for a browser. **With a read token it only reads**; with a
 **read-write** token it also creates test cycles, publishes manual results, adds or updates test cases
@@ -10,8 +10,8 @@ duplicates a cycle (feature `129-mcp-cycle-status`). **Nothing deletes except tw
 by QC-Link while any case uses it — and `unlink_automation` (feature `136-mcp-automation-links`, owner decision D-1, 2026-11-11) — one automation
 link of one case per call. No case, folder, cycle, result or requirement is ever deleted.
 
-It exists because Innago's real manual test-case corpus ended up **outside** QC-Link — 39 CI-checked
-markdown documents in `innago-playwright/docs/manual-test-cases/` — for the simple reason that that
+It exists because a real manual test-case corpus ended up **outside** QC-Link — 39 CI-checked
+markdown documents in `example-playwright/docs/manual-test-cases/` — for the simple reason that that
 is where an assistant could reach it. This server removes that reason.
 
 This repo runs **Spec-Driven Development** and is **self-governing**: its own contract, specs,
@@ -33,8 +33,8 @@ The long dated status narrative that used to sit here is archived verbatim in [d
   so this is a code boundary. Nothing else deletes, ever. (`BRD-INTEG-2` 1.3.2 in the backend repo must record both exceptions — owed, not editable from here.)
 - **Built and merged**: `106-mcp-read-surface`, `124-pat-token-handling`, `128-mcp-write-surface`, `129-mcp-cycle-status`,
   `131-mcp-case-sync`, `134-mcp-adopt-132-133` (unit 487; PR #53, 2026-11-05).
-- **Install and release**: gate 9 is **not pursued** (owner ruling 2026-11-04): no tagged release, no npm publish, no public repo for
-  Innago. QAs clone this repo and run `npm run setup`; `npm run update` is `git pull --ff-only && npm ci`. #15 is closed `not_planned`.
+- **Install and release**: **superseded 2026-12-02** — the repository is public and the package is published to npm as `qc-link-mcp`
+  (`npx -y qc-link-mcp`), instance-agnostic. Cloning and `npm run setup` remain for development. The earlier 2026-11-04 "no npm, no public repo" ruling no longer applies.
 - **`BRD-INTEG-2.2` (write) is partly implemented** by 128, 129 and 131. **Not built**: test plans, automation trigger, evidence,
   defect creation, and any delete other than a shared step group.
 - **Closed cycles**: the results of a closed cycle can never be changed. This server holds the rule locally (backend 130 enforces it
@@ -50,7 +50,7 @@ The long dated status narrative that used to sit here is archived verbatim in [d
   and read back by `get_test_case`, `versionNumber`/`updatedAt`/`updatedBy` and `updatedSince` on `list_test_cases`, per-case `expectedVersionNumber` with
   `version_conflict` rows, and field-level `changes` in the preview. **Every Phase B input is refused by name below 2.25** (no request sent); calls using none
   behave as before. `NEWEST_USED_CONTRACT` 2.25. Walked live on 2026-11-05 (26 checks through the SDK client, incl. a 2.24 proxy).
-- **API contract level (2026-11-11)**: the backend and dev serve contract **2.26** (backend #745, the per-repository automation access token — additive; every repository response gains an `accessToken` field). This client supports 1.x or 2.x, so it connects (verified 2026-11-11 with `checkContractVersion` against `https://api-dev-qc-link.innago.com`: compatible, `serverVersion` 2.26). It uses contract features up to 2.25 (`NEWEST_USED_CONTRACT` 2.25); nothing in 2.26 is used — the link tools read only a repository's `slug`, so the new field is ignored — and adopting 2.26 is not needed.
+- **API contract level (2026-11-11)**: the backend and dev serve contract **2.26** (backend #745, the per-repository automation access token — additive; every repository response gains an `accessToken` field). This client supports 1.x or 2.x, so it connects (verified 2026-11-11 with `checkContractVersion` against `https://api.your-qc-link.example.com`: compatible, `serverVersion` 2.26). It uses contract features up to 2.25 (`NEWEST_USED_CONTRACT` 2.25); nothing in 2.26 is used — the link tools read only a repository's `slug`, so the new field is ignored — and adopting 2.26 is not needed.
 - **Spec 129 amendment 0.5.0 (qc-link-mcp#60, in flight)** adopts backend 130 / contract 2.22: `excludeClosed` on `list_test_cycles` (refused by name below 2.22),
   and `CYCLE_CLOSED` / `CYCLE_AUTOMATION_IN_PROGRESS` 409s said in words. No new tool.
 - **Feature `136-mcp-automation-links` (qc-link-mcp#62, PR #63 `1578c297`, paired frontend 136, qc-link-frontend#395/#396) — `Implemented` 0.2.2, merged 2026-11-11 (owner D-1..D-3 as recommended); `BRD-INTEG-2` 1.5.0 recorded in backend #747. The live walk through a real MCP client is waived by the owner and owed in qc-link-mcp#64 (every `live` gate is `[!]`); a functional case suite is also owed; gate 9 not pursued; unit 770:** `list_automation_links` (the 17th read tool),
@@ -180,7 +180,7 @@ where the API returned 403 has failed gate 8 even though nothing threw.
 
 ### Gate 9 — deploy means release
 
-> **Owner ruling 2026-11-04: gate 9 is not pursued for Innago.** No tagged release and no npm publish — QAs clone this repo and
+> **Superseded 2026-12-02: the package is now published to npm and the repo is public.** The 2026-11-04 ruling below (no tagged release, no npm publish — QAs clone this repo and
 > link it (`npm run setup`, `npm run update`). Every `deploy` line in the `tasks.md` files reads `[!] 9 (…)` pointing at that
 > ruling, with the clean-clone smoke below as the evidence that the install path works. Principle XII of the constitution
 > still reads "published release"; **it has not been amended** — amend it (`/speckit.constitution`) if the ruling is to become a
@@ -195,12 +195,12 @@ report.
 
 ## GitHub workflow
 
-- **Repo**: `innago-property-management/qc-link-mcp` · **Board**:
-  [45](https://github.com/orgs/innago-property-management/projects/45/views/1) — **all three repos'
+- **Repo**: `MyTestBase/qc-link-mcp` · **Board**:
+  [45](https://github.com/orgs/example-org/projects/45/views/1) — **all three repos'
   issues live on this one board**.
 - **One issue per feature per repo.** A cross-repo feature produces a **pair** (or a trio) of issues
   referencing each other.
-- Every issue is **assigned to `vishaltyagi-tz`** on creation. Issues are created and updated in the
+- Every issue is **assigned to `example-user`** on creation. Issues are created and updated in the
   flow, without asking first.
 - **Branches**: `<type>/<NNN>-<slug>`, types `feat fix chore refactor test docs`.
 - **Pull requests are opened by hand.** The org-shared auto-PR workflow is opt-in and off for every repo (owner,
@@ -216,7 +216,7 @@ report.
 > sibling `qc-link-*` directory that is a git repo — rather than naming them, so this repo is
 > included automatically.
 >
-> That discovery is a **fix** applied on 2026-09-16 ([backend #105](https://github.com/innago-property-management/qc-link-backend/issues/105)).
+> That discovery is a **fix** applied on 2026-09-16 ([backend #105](https://github.com/example-org/qc-link-backend/issues/105)).
 > Before it, the script carried a hardcoded backend↔frontend map, and a third repo fell through to
 > its own local maximum — which for a fresh repo is zero. **If you are working in a checkout whose
 > `create-new-feature.sh` still has that `case` statement, do not allocate a number with it**; it
@@ -258,7 +258,7 @@ report.
 `131-mcp-case-sync` (spec 0.1.3, Approved 2026-11-04; PR #49; unit 423 green; live walks on QC-Link 2.22; backend 132 and 133 adopted by 134) and
 `129-mcp-cycle-status` (spec 0.4.0, Approved 2026-11-03; PRs #41, #43, #45; unit 345 green; live walks done against QC-Link 2.21/2.22) and
 `128-mcp-write-surface` (Approved 2026-11-02; #37). `106-mcp-read-surface` is built (23/24 task lines; `T5.3` release
-gate **not pursued** — owner ruling 2026-11-04: no npm publish for Innago; `BRD-INTEG-7`'s publish track is parked, #15 closed not planned) — addresses `BRD-INTEG-2.1` (read).
+gate **not pursued** — owner ruling 2026-11-04: no npm publish — since superseded, the package is on npm) — addresses `BRD-INTEG-2.1` (read).
 `124-pat-token-handling` merged 2026-10-26. **`BRD-INTEG-2.2` (write) is partly implemented** by 128, 129 and 131 (`BRD-INTEG-2` 1.3.2); the bulk idempotent corpus push is built by 131 as `sync_test_cases` (no backend endpoint needed); not yet built:
 test plans, automation trigger, evidence, defect creation, and any delete other than a shared step group (the deletion exception, owner D-2 2026-11-05).
 Backend `130-cycle-lifecycle` (Implemented 2026-11-03, contract 2.22) now enforces the closed-cycle rules in the API; this server still

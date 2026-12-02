@@ -26,7 +26,7 @@ const rawLink = (over: Record<string, unknown> = {}): Record<string, unknown> =>
     id: 'l-1',
     testCaseId: 'tc-1',
     automationRepositoryId: 'r-1',
-    repositorySlug: 'innago-playwright',
+    repositorySlug: 'example-playwright',
     caseId: 'TC-PO-EXP-0015',
     verificationState: 'valid',
     staleReason: null,
@@ -96,7 +96,7 @@ describe('[FR-1] toLinkView', () => {
         expect(view()).toEqual({
             id: 'l-1',
             testCaseId: 'tc-1',
-            repo: 'innago-playwright',
+            repo: 'example-playwright',
             caseId: 'TC-PO-EXP-0015',
             verificationState: 'valid',
             staleReason: null,
@@ -115,9 +115,9 @@ describe('[FR-1] toLinkView', () => {
 
 describe('[FR-2] loadRepositories', () => {
     it('returns the registered slugs', async () => {
-        const { client } = fakeClient({ [REPOS]: ok({ success: true, data: [{ id: 'r-1', slug: 'innago-playwright' }, { id: 'r-2', slug: 'other' }] }) });
+        const { client } = fakeClient({ [REPOS]: ok({ success: true, data: [{ id: 'r-1', slug: 'example-playwright' }, { id: 'r-2', slug: 'other' }] }) });
         const out = await loadRepositories(client, 'p1');
-        expect(out).toEqual({ ok: true, slugs: ['innago-playwright', 'other'] });
+        expect(out).toEqual({ ok: true, slugs: ['example-playwright', 'other'] });
     });
 
     it('[AC-8.2] a 404 says the project is unknown or this QC-Link does not offer automation links, and nothing was attempted', async () => {
@@ -140,23 +140,23 @@ describe('[FR-2] loadRepositories', () => {
 });
 
 describe('[FR-6] checkLinkInputs: the whole payload, before anything is written', () => {
-    const slugs = ['innago-playwright'];
+    const slugs = ['example-playwright'];
 
     it('[AC-6.3] splits valid links from rejected ones, each rejected with its reason', () => {
         const checked = checkLinkInputs(
             [
-                { repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
-                { repo: 'innago-playwright', caseId: 'TC-FIN-PLACEPAY-030' },
+                { repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' },
+                { repo: 'example-playwright', caseId: 'TC-FIN-PLACEPAY-030' },
                 { repo: 'in-playwright-mock', caseId: 'TC-EXP-0020' },
             ],
             slugs
         );
-        expect(checked.valid).toEqual([{ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' }]);
+        expect(checked.valid).toEqual([{ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' }]);
         expect(checked.rejected).toHaveLength(2);
-        expect(checked.rejected[0]).toEqual(expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-FIN-PLACEPAY-030', outcome: 'not_linked' }));
+        expect(checked.rejected[0]).toEqual(expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-FIN-PLACEPAY-030', outcome: 'not_linked' }));
         expect(checked.rejected[0]?.reason).toContain('exactly four digits');
         expect(checked.rejected[1]?.reason).toContain('not a registered automation repository');
-        expect(checked.rejected[1]?.reason).toContain('innago-playwright');
+        expect(checked.rejected[1]?.reason).toContain('example-playwright');
     });
 
     it('[AC-2.4] an unregistered slug lists the registered ones; an empty registry says so', () => {
@@ -166,8 +166,8 @@ describe('[FR-6] checkLinkInputs: the whole payload, before anything is written'
     it('the same link named twice is made once', () => {
         const checked = checkLinkInputs(
             [
-                { repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
-                { repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
+                { repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' },
+                { repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' },
             ],
             slugs
         );
@@ -176,13 +176,13 @@ describe('[FR-6] checkLinkInputs: the whole payload, before anything is written'
 });
 
 describe('[FR-2][FR-6] ensureLinks', () => {
-    const want = { repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' };
+    const want = { repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' };
 
     it('[AC-2.1] creates a missing link with the slug and the id, and reports it linked', async () => {
         const { client, writes } = fakeWriteClient({}, { [`POST ${LINKS}`]: ok({ success: true, data: rawLink({ verificationState: 'unverified' }) }) });
         const out = await ensureLinks(client, 'p1', 'tc-1', [want], []);
-        expect(out.outcomes).toEqual([expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'linked', linkId: 'l-1' })]);
-        expect(writes).toEqual([{ method: 'POST', path: LINKS, body: { repositorySlug: 'innago-playwright', caseId: 'TC-PO-EXP-0015' } }]);
+        expect(out.outcomes).toEqual([expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'linked', linkId: 'l-1' })]);
+        expect(writes).toEqual([{ method: 'POST', path: LINKS, body: { repositorySlug: 'example-playwright', caseId: 'TC-PO-EXP-0015' } }]);
         expect(out.links.map((l) => l.caseId)).toEqual(['TC-PO-EXP-0015']);
     });
 
@@ -200,7 +200,7 @@ describe('[FR-2][FR-6] ensureLinks', () => {
                 [`POST ${LINKS}`]: refused(422, 'AUTOMATION_REPOSITORY_NOT_REGISTERED'),
             }
         );
-        const out = await ensureLinks(client, 'p1', 'tc-1', [want, { repo: 'innago-playwright', caseId: 'TC-PO-EXP-0016' }], []);
+        const out = await ensureLinks(client, 'p1', 'tc-1', [want, { repo: 'example-playwright', caseId: 'TC-PO-EXP-0016' }], []);
         expect(out.outcomes.map((o) => o.outcome)).toEqual(['not_linked', 'not_linked']);
         expect(out.outcomes[0]?.reason).toBeTruthy();
         expect(out.outcomes[0]?.failure?.kind).toBe('invalid_request');
@@ -208,14 +208,14 @@ describe('[FR-2][FR-6] ensureLinks', () => {
     });
 
     it('a 409 from QC-Link (the link appeared in between) is reported unchanged, not as a failure', async () => {
-        const { client } = fakeWriteClient({}, { [`POST ${LINKS}`]: { ok: false, failure: { kind: 'conflict', status: 409, message: 'innago-playwright / TC-PO-EXP-0015 is already linked to this test case.' } } });
+        const { client } = fakeWriteClient({}, { [`POST ${LINKS}`]: { ok: false, failure: { kind: 'conflict', status: 409, message: 'example-playwright / TC-PO-EXP-0015 is already linked to this test case.' } } });
         const out = await ensureLinks(client, 'p1', 'tc-1', [want], []);
         expect(out.outcomes[0]?.outcome).toBe('unchanged');
     });
 
     it('[AC-6.4] never removes: a link the case has and the call did not name is kept in the result', async () => {
         const { client, writes } = fakeWriteClient({}, { [`POST ${LINKS}`]: ok({ data: rawLink({ id: 'l-2', caseId: 'TC-PO-EXP-0016', verificationState: 'unverified' }) }) });
-        const out = await ensureLinks(client, 'p1', 'tc-1', [{ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0016' }], [view()]);
+        const out = await ensureLinks(client, 'p1', 'tc-1', [{ repo: 'example-playwright', caseId: 'TC-PO-EXP-0016' }], [view()]);
         expect(out.links.map((l) => l.caseId).sort()).toEqual(['TC-PO-EXP-0015', 'TC-PO-EXP-0016']);
         expect(writes.every((w) => w.method === 'POST')).toBe(true);
     });
@@ -251,11 +251,11 @@ describe('[FR-7] statusWarnings: warn only', () => {
 });
 
 describe('[FR-6] registeredSlugs / planLinks / applyLinks: the whole payload is planned before any case is written', () => {
-    const want = { repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' };
+    const want = { repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' };
 
     it('[AC-6.3] registeredSlugs answers the slugs, or why they could not be read — never throws, never refuses the case', async () => {
-        const good = fakeClient({ [REPOS]: ok({ data: [{ slug: 'innago-playwright' }] }) });
-        expect(await registeredSlugs(good.client, 'p1')).toEqual({ ok: true, slugs: ['innago-playwright'] });
+        const good = fakeClient({ [REPOS]: ok({ data: [{ slug: 'example-playwright' }] }) });
+        expect(await registeredSlugs(good.client, 'p1')).toEqual({ ok: true, slugs: ['example-playwright'] });
         const bad = fakeClient({ [REPOS]: refused(403) });
         const out = await registeredSlugs(bad.client, 'p1');
         expect(out.ok).toBe(false);
@@ -263,20 +263,20 @@ describe('[FR-6] registeredSlugs / planLinks / applyLinks: the whole payload is 
     });
 
     it('[AC-6.3] planLinks keeps the caller\'s order and rejects each bad link with its own reason', () => {
-        const plan = planLinks([want, { repo: 'innago-playwright', caseId: 'TC-FIN-PLACEPAY-030' }, { repo: 'nope', caseId: 'TC-A-0001' }], { ok: true, slugs: ['innago-playwright'] });
+        const plan = planLinks([want, { repo: 'example-playwright', caseId: 'TC-FIN-PLACEPAY-030' }, { repo: 'nope', caseId: 'TC-A-0001' }], { ok: true, slugs: ['example-playwright'] });
         expect(plan.valid).toEqual([want]);
         expect(plan.rejected.map((r) => r.caseId)).toEqual(['TC-FIN-PLACEPAY-030', 'TC-A-0001']);
     });
 
     it('[AC-6.2] when the registered list could not be read, every id that passes the rule is rejected with that reason — the id rule still reports its own', () => {
-        const plan = planLinks([want, { repo: 'innago-playwright', caseId: 'TC-FIN-PLACEPAY-030' }], { ok: false, reason: 'the repositories could not be read: refused' });
+        const plan = planLinks([want, { repo: 'example-playwright', caseId: 'TC-FIN-PLACEPAY-030' }], { ok: false, reason: 'the repositories could not be read: refused' });
         expect(plan.valid).toEqual([]);
         expect(plan.rejected.find((r) => r.caseId === 'TC-PO-EXP-0015')?.reason).toContain('could not be read');
         expect(plan.rejected.find((r) => r.caseId === 'TC-FIN-PLACEPAY-030')?.reason).toContain('exactly four digits');
     });
 
     it('[AC-6.4] applyLinks on a new case reads nothing, writes one POST per valid link, and returns the outcomes in the caller\'s order', async () => {
-        const plan = planLinks([{ repo: 'innago-playwright', caseId: 'TC-FIN-PLACEPAY-030' }, want], { ok: true, slugs: ['innago-playwright'] });
+        const plan = planLinks([{ repo: 'example-playwright', caseId: 'TC-FIN-PLACEPAY-030' }, want], { ok: true, slugs: ['example-playwright'] });
         const { client, reads, writes } = fakeWriteClient({}, { [`POST ${LINKS}`]: ok({ data: rawLink({ verificationState: 'unverified' }) }) });
         const out = await applyLinks(client, 'p1', 'tc-1', plan, []);
         expect(out.outcomes.map((o) => o.outcome)).toEqual(['not_linked', 'linked']);
@@ -286,7 +286,7 @@ describe('[FR-6] registeredSlugs / planLinks / applyLinks: the whole payload is 
     });
 
     it('[AC-6.6] applyLinks on an existing case reads its links once and reports a link that is there as unchanged', async () => {
-        const plan = planLinks([want], { ok: true, slugs: ['innago-playwright'] });
+        const plan = planLinks([want], { ok: true, slugs: ['example-playwright'] });
         const { client, reads, writes } = fakeWriteClient({ [LINKS]: ok({ data: [rawLink()] }) }, {});
         const out = await applyLinks(client, 'p1', 'tc-1', plan, undefined);
         expect(out.outcomes.map((o) => o.outcome)).toEqual(['unchanged']);
@@ -295,7 +295,7 @@ describe('[FR-6] registeredSlugs / planLinks / applyLinks: the whole payload is 
     });
 
     it('[T-4] applyLinks on an existing case whose links cannot be read reports its valid links as not linked, and never throws', async () => {
-        const plan = planLinks([want], { ok: true, slugs: ['innago-playwright'] });
+        const plan = planLinks([want], { ok: true, slugs: ['example-playwright'] });
         const { client, writes } = fakeWriteClient({ [LINKS]: refused(404) }, {});
         const out = await applyLinks(client, 'p1', 'tc-1', plan, undefined);
         expect(out.outcomes[0]?.outcome).toBe('not_linked');

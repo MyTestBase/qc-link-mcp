@@ -35,7 +35,7 @@ const notYetVerified = (unverified: number): string => (unverified > 0 ? ` ${unv
 export const listAutomationLinks = defineTool({
     name: 'list_automation_links',
     description:
-        'List test automation links: the automation case ids (such as TC-PO-EXP-0015 in innago-playwright) that test cases are linked to, with each link\'s verification state (valid, stale or unverified), stale reason, resolved document path and last-verified time. Give a case (testCaseId, key or sourceId) to see its links, plus warnings where its automationStatus and its links disagree (warnings only — nothing is changed); give only the project to list every link. At most 100 rows per reply; any more are counted. To verify links use verify_automation_links; to add or remove one, link_automation or unlink_automation. Project automation coverage and the cases with no automation are read with qc_link_read: /projects/<id>/automation/coverage and /projects/<id>/automation/gaps (the gaps accept page and limit in query — keep limit at 50 or less).',
+        'List test automation links: the automation case ids (such as TC-PO-EXP-0015 in example-playwright) that test cases are linked to, with each link\'s verification state (valid, stale or unverified), stale reason, resolved document path and last-verified time. Give a case (testCaseId, key or sourceId) to see its links, plus warnings where its automationStatus and its links disagree (warnings only — nothing is changed); give only the project to list every link. At most 100 rows per reply; any more are counted. To verify links use verify_automation_links; to add or remove one, link_automation or unlink_automation. Project automation coverage and the cases with no automation are read with qc_link_read: /projects/<id>/automation/coverage and /projects/<id>/automation/gaps (the gaps accept page and limit in query — keep limit at 50 or less).',
     schema: z.object({
         projectId: z.string().min(1),
         testCaseId: z.string().min(1).optional().describe('A test case id; give only one of testCaseId, key or sourceId to see one case.'),
@@ -108,11 +108,11 @@ const selectorCount = (a: { testCaseId?: string | undefined; key?: string | unde
 export const linkAutomation = defineWriteTool({
     name: 'link_automation',
     description:
-        'CHANGES QC-LINK: link a test case to the automated test that covers it — a case id such as TC-PO-EXP-0015 in a registered automation repository such as innago-playwright. The case is named by testCaseId, key or sourceId (exactly one). Asking again for the same link creates nothing and returns the existing one. The id must be TC-<AREA>-NNNN (uppercase area, exactly four digits) and the repository must already be registered in the project (done in the QC-Link Automation tab, not here); anything else is refused before anything is written. A new link is unverified until verify_automation_links runs. This never changes the case or its automationStatus (set that with update_test_case); if the status and the links disagree the answer carries a warning. To remove a link use unlink_automation.',
+        'CHANGES QC-LINK: link a test case to the automated test that covers it — a case id such as TC-PO-EXP-0015 in a registered automation repository such as example-playwright. The case is named by testCaseId, key or sourceId (exactly one). Asking again for the same link creates nothing and returns the existing one. The id must be TC-<AREA>-NNNN (uppercase area, exactly four digits) and the repository must already be registered in the project (done in the QC-Link Automation tab, not here); anything else is refused before anything is written. A new link is unverified until verify_automation_links runs. This never changes the case or its automationStatus (set that with update_test_case); if the status and the links disagree the answer carries a warning. To remove a link use unlink_automation.',
     schema: z.object({
         projectId: z.string().min(1),
         ...caseSelectorFields,
-        repo: z.string().trim().min(1).max(100).describe('The registered automation repository\'s slug, such as innago-playwright.'),
+        repo: z.string().trim().min(1).max(100).describe('The registered automation repository\'s slug, such as example-playwright.'),
         caseId: z.string().trim().min(1).max(100).describe('The automation case id: TC-<AREA>-NNNN such as TC-PO-EXP-0015; on QC-Link API contract 2.27 or newer also a two-to-four-digit number and an optional letter, such as MC-AT-07.'),
     }),
     run: async (client, args) => {
@@ -164,11 +164,11 @@ export const linkAutomation = defineWriteTool({
 export const unlinkAutomation = defineWriteTool({
     name: 'unlink_automation',
     description:
-        'CHANGES QC-LINK: remove ONE automation link from a test case — the link to a case id such as TC-PO-EXP-0015 in a repository such as innago-playwright. The case is named by testCaseId, key or sourceId (exactly one). One link per call; there is no bulk form and it never removes a test case, a repository or a run. A link that is not there removes nothing and is reported as such. It does not change the case or its automationStatus; if the links that remain and the status now disagree the answer warns. A QC-Link Tester or above may do this. To add a link use link_automation.',
+        'CHANGES QC-LINK: remove ONE automation link from a test case — the link to a case id such as TC-PO-EXP-0015 in a repository such as example-playwright. The case is named by testCaseId, key or sourceId (exactly one). One link per call; there is no bulk form and it never removes a test case, a repository or a run. A link that is not there removes nothing and is reported as such. It does not change the case or its automationStatus; if the links that remain and the status now disagree the answer warns. A QC-Link Tester or above may do this. To add a link use link_automation.',
     schema: z.object({
         projectId: z.string().min(1),
         ...caseSelectorFields,
-        repo: z.string().trim().min(1).max(100).describe('The automation repository\'s slug, such as innago-playwright.'),
+        repo: z.string().trim().min(1).max(100).describe('The automation repository\'s slug, such as example-playwright.'),
         caseId: z.string().trim().min(1).max(100).describe('The automation case id of the link to remove, such as TC-PO-EXP-0015.'),
     }),
     run: async (client, args) => {

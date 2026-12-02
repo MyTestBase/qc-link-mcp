@@ -1,7 +1,7 @@
 # Tasks: MCP Read Surface over QC-Link
 
 **Feature**: `106-mcp-read-surface` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#4
+**Issue**: MyTestBase/qc-link-mcp#4
 **Functional cases**: [`../functional/read-surface/functional-cases.md`](../functional/read-surface/functional-cases.md)
 
 ## Gate legend
@@ -92,7 +92,7 @@ own and has no UI. Reasons are written out per task, per the constitution.
   - covers: FC-MCP-17…20
   - evidence: Requirement tools land against the real endpoints (`/projects/:id/requirements`, `/orphans`). `get_requirement` returns the linked test cases, which is what makes it answer "what covers this" rather than just "what does it say".
   - evidence (#10): **unit** `src/tools/requirements.test.ts` — 8 tests against `requirement.controller.ts`'s real shapes (AC-4.1–4.4, FC-MCP-17…20). **Defects found and fixed**: the list's total was read from the page (QC-Link puts it in `meta.total`), so a 60-requirement project read "Showing all 25"; the orphan list is unpaged at QC-Link, so every page re-sent the whole list — now paged locally; the requirement owner is `assignedTo`. **QC-Link cannot search requirements by text** (`search` is ignored and the unfiltered page came back as "matches") — `list_requirements {search}` now says so instead; backend#496 asks for the parameter.
-  - status (2026-10-20): **backend#496 landed** — PR #504, merged 2026-10-19, API contract 1.0 → 1.1 (`ILIKE` on title/description, ≤ 100 chars, applied before paging). MCP adoption is [qc-link-mcp#12](https://github.com/innago-property-management/qc-link-mcp/pull/12) (open, not merged): `search` is sent when QC-Link reports contract ≥ 1.1, refused by name below it. #12's gate 4 and the gate-8 positive path are `[!]` pending a token and a QC-Link on ≥ 1.2.
+  - status (2026-10-20): **backend#496 landed** — PR #504, merged 2026-10-19, API contract 1.0 → 1.1 (`ILIKE` on title/description, ≤ 100 chars, applied before paging). MCP adoption is [qc-link-mcp#12](https://github.com/MyTestBase/qc-link-mcp/pull/12) (open, not merged): `search` is sent when QC-Link reports contract ≥ 1.1, refused by name below it. #12's gate 4 and the gate-8 positive path are `[!]` pending a token and a QC-Link on ≥ 1.2.
   - status (2026-10-22): **adopted — merged as #18 `ef705d5`** (the work of #12, which was closed in its favour): `list_requirements.search` is sent when QC-Link reports contract ≥ 1.1 and refused by name below it. Backend `main` now reports **2.2**, so every supported 2.x has the filter. *(issue audit 2026-10-22)*
 
 - [x] **T3.5 [P]** — `FR-5` — Test case tools: `list_test_folders`, `list_test_cases`, `get_test_case`
@@ -115,7 +115,7 @@ own and has no UI. Reasons are written out per task, per the constitution.
   - covers: FC-MCP-28…30
   - evidence: Issue tools narrow to open issues **at QC-Link**, not locally: filtering after the fact would make "the open ones" a page of whatever happened to come back (AC-7.3).
   - evidence (#10): **unit** `src/tools/issues.test.ts` — 8 tests against `issue.controller.ts` shapes (AC-7.1–7.3, FC-MCP-28…30). **Defects found and fixed**: an issue's `status` is a `ProjectStatus` row, so the summary's status was always missing — it now carries the status name and `statusCategory` (`new | in_progress | closed`); the list total was the page length (QC-Link puts it in `meta.total`); `get_issue` rendered `linkedRequirements: []` though QC-Link records no issue→requirement link — it now says so. **AC-7.3 is BLOCKED on backend#495**: `GET /issues` filters by one `statusId` and silently ignored `status=open`, so `openOnly` returned every issue, closed ones included. `openOnly:true` now answers that QC-Link cannot narrow issues to open ones (no request, never filtered after the fetch) and points at `statusCategory`.
-  - status (2026-10-20): **backend#495 landed** — PR #506, merged 2026-10-19, API contract 1.1 → 1.2 (`statusCategory`, comma-separated `new,in_progress,closed`, applied before paging). AC-7.3 is no longer blocked at the backend. MCP adoption is [qc-link-mcp#12](https://github.com/innago-property-management/qc-link-mcp/pull/12) (open, not merged): `openOnly` sends `statusCategory=new,in_progress`, plus an explicit `statusCategory` argument, both only when QC-Link reports contract ≥ 1.2.
+  - status (2026-10-20): **backend#495 landed** — PR #506, merged 2026-10-19, API contract 1.1 → 1.2 (`statusCategory`, comma-separated `new,in_progress,closed`, applied before paging). AC-7.3 is no longer blocked at the backend. MCP adoption is [qc-link-mcp#12](https://github.com/MyTestBase/qc-link-mcp/pull/12) (open, not merged): `openOnly` sends `statusCategory=new,in_progress`, plus an explicit `statusCategory` argument, both only when QC-Link reports contract ≥ 1.2.
   - status (2026-10-22): **adopted — merged as #18 `ef705d5`**: `openOnly` sends `statusCategory=new,in_progress`, an explicit `statusCategory` array is accepted, and the two together are refused rather than one silently winning; gated on contract ≥ 1.2. AC-7.3 is no longer blocked anywhere. *(issue audit 2026-10-22)*
 
 - [x] **T3.8** — `FR-8` — `search_project`: free text across cases, requirements and issues, each result labelled with what it is
@@ -124,7 +124,7 @@ own and has no UI. Reasons are written out per task, per the constitution.
   - covers: FC-MCP-31…33, 46
   - evidence: QC-Link has no cross-entity search endpoint, so this fans out across three and labels every result with its kind — without the label a model cannot tell a requirement from a similarly-titled test case and will answer about the wrong one. **If any leg is refused the whole search reports refused**, because returning the other two would present a partial answer as a complete one. **Live: `totalFound=0` with "This is an empty result, not a refusal — the search succeeded."**
   - evidence (#10): **unit** `src/tools/search.test.ts` — 7 tests (AC-8.1–8.3, FC-MCP-31…33, 46): labelling, the term pushed to QC-Link per leg, empty-vs-refused, one refused leg refuses all, `pageSize` clamped to 100, `totalFound` from QC-Link's totals not the shown rows. **Defect found and fixed**: the requirements leg sent `search` to an endpoint that ignores it, so the first page of **every** requirement was returned labelled as matching. The leg is dropped and the result says `"requirements": "Not searched: …"` rather than carrying a list that would read as "none matched". **The requirements part of AC-8.1 is BLOCKED on backend#496.** Tool description updated (hard rule 9).
-  - status (2026-10-20): **backend#496 landed** (contract 1.1, see T3.4). MCP adoption is [qc-link-mcp#12](https://github.com/innago-property-management/qc-link-mcp/pull/12) (open, not merged): requirements become a third labelled leg when QC-Link reports contract ≥ 1.1, and stay "Not searched: …" below it.
+  - status (2026-10-20): **backend#496 landed** (contract 1.1, see T3.4). MCP adoption is [qc-link-mcp#12](https://github.com/MyTestBase/qc-link-mcp/pull/12) (open, not merged): requirements become a third labelled leg when QC-Link reports contract ≥ 1.1, and stay "Not searched: …" below it.
   - status (2026-10-22): **adopted — merged as #18 `ef705d5`**: requirements are the third labelled leg on contract ≥ 1.1; `query` bounded to 100. *(issue audit 2026-10-22)*
 
 - [x] **T3.9** — `FR-11` — `qc_link_read`, the escape hatch: no method argument, a path not a URL, resolved against the configured QC-Link and unable to address another host
@@ -155,7 +155,7 @@ own and has no UI. Reasons are written out per task, per the constitution.
 - [x] **T4.V** Phase verification — gate 8 closed: a real MCP client, a running QC-Link, and the role-refusal negative path recorded
   - evidence: Gate 8 closed. Driven through `@modelcontextprotocol/sdk`'s `Client` over `StdioClientTransport` against QC-Link on the merged backend (`e19b6e6`). Positive and negative paths in `manual_tests_bdd.md`.
 
-    **A defect in QC-Link found while doing this, filed not fixed:** test-case reads return the full `User` entity for `createdBy`/`updatedBy`/`owner`, including `password` (bcrypt hash), `personalAccessToken` and `githubAccessTokenEncrypted` — `"password"` appears six times in a three-case response. Filed as [backend#119](https://github.com/innago-property-management/qc-link-backend/issues/119). **The MCP server is unaffected**: its mappers project users down to a display name, so none of it reaches the model. That was chosen for context size and happens to contain this — but only for MCP consumers, not for the API's other clients.
+    **A defect in QC-Link found while doing this, filed not fixed:** test-case reads return the full `User` entity for `createdBy`/`updatedBy`/`owner`, including `password` (bcrypt hash), `personalAccessToken` and `githubAccessTokenEncrypted` — `"password"` appears six times in a three-case response. Filed as [backend#119](https://github.com/example-org/qc-link-backend/issues/119). **The MCP server is unaffected**: its mappers project users down to a display name, so none of it reaches the model. That was chosen for context size and happens to contain this — but only for MCP consumers, not for the API's other clients.
 
 ---
 
@@ -175,7 +175,7 @@ own and has no UI. Reasons are written out per task, per the constitution.
 
     What that proves and what it does not: the setup path a QA follows now **works**. It does not prove the fifteen-minute figure, because the person walking it wrote the instructions — there is no second first time. `FC-MCP-60` stays `[MANUAL]` and becomes a release-checklist item for someone who has not seen the README before.
 
-- [!] **T5.3** — `FR-12` — *not pursued — owner ruling 2026-11-04 (no tagged release or npm publish for Innago; clone-and-link; #15 closed not_planned; see docs/status-history.md and CLAUDE.md)* — Release, gate 9: a tagged release, installed from the published artifact on a machine that is not the working tree, smoke-checked through a real MCP client, **and a statement of which QC-Link contract version it requires** — recorded at the moment it is true, not later from a bug report
+- [!] **T5.3** — `FR-12` — *not pursued — owner ruling 2026-11-04 (no tagged release or npm publish for Acme; clone-and-link; #15 closed not_planned; see docs/status-history.md and CLAUDE.md)* — Release, gate 9: a tagged release, installed from the published artifact on a machine that is not the working tree, smoke-checked through a real MCP client, **and a statement of which QC-Link contract version it requires** — recorded at the moment it is true, not later from a bug report
   - [ ] spec · [~] impl (N/A: a release step) · [~] unit (N/A: nothing built) · [~] integration (N/A: the smoke check replaces it here) · [~] bdd (N/A: the journeys are T4.1 and T4.2) · [~] k6 (N/A: the MCP server exposes no HTTP surface of its own) · [~] e2e (N/A: qc-link-mcp has no UI surface) · [ ] live · [!] 9 (not pursued — owner ruling 2026-11-04, see "Gate 9 — owner ruling" at the end of this file)
   - files: none
   - covers: —
@@ -252,7 +252,7 @@ Derived from the checkboxes above, never asserted (Principle VIII): no `[x]` →
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended.

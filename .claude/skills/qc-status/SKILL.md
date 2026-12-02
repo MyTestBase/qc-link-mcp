@@ -42,10 +42,10 @@ GitHub issues and board 45 (identifiers resolved once in [`/qc-issue`](../qc-iss
 them rather than re-deriving):
 
 ```bash
-gh issue list --repo innago-property-management/qc-link-mcp --state open \
+gh issue list --repo MyTestBase/qc-link-mcp --state open \
   --json number,title,labels --jq '.[] | "\(.number)  \([.labels[].name] | join(","))  \(.title)"'
 
-gh project item-list 45 --owner innago-property-management --limit 200 --format json \
+gh project item-list 45 --owner acme-property-management --limit 200 --format json \
   | jq -r '.items[] | "\(.repository // "-")#\(.content.number // "-")  [\(.status // "no status")]  \(.title)"'
 ```
 

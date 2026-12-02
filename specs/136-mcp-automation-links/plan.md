@@ -1,7 +1,7 @@
 # Implementation Plan: MCP Automation Links, Coverage and Status-vs-Link Warnings
 
 **Feature**: `136-mcp-automation-links` · **Spec**: [spec.md](./spec.md) — `Approved` 0.2.0 (owner ruling 2026-11-11, in session)
-**Branch**: `feat/136-mcp-automation-links` · **Issue**: innago-property-management/qc-link-mcp#62
+**Branch**: `feat/136-mcp-automation-links` · **Issue**: MyTestBase/qc-link-mcp#62
 
 ## Constitution check
 
