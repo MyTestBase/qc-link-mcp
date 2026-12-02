@@ -201,6 +201,31 @@ A project in **another company** is "not found" for everyone, whatever the token
 Some tools need a newer QC-Link than others; where one does, the assistant is told which version and says so
 instead of guessing.
 
+### 6. Every tool and the scope it needs
+
+**Token** is the permission the token must have for the tool to be offered at all; **Role** is the lowest project role
+QC-Link will accept for it. The 17 read tools never change anything.
+
+| Tool | Token | Role | What it does |
+|---|---|---|---|
+| `list_projects`, `get_project`, `search_project` | read | Viewer | find projects, read one, search inside it |
+| `list_requirements`, `get_requirement`, `list_uncovered_requirements` | read | Viewer | requirements and the cases that cover them |
+| `list_test_folders`, `list_test_cases`, `get_test_case` | read | Viewer | the folder tree, case lists and searches, one case in full |
+| `get_shared_steps` | read | Viewer | shared step groups and which cases use them |
+| `list_automation_links` | read | Viewer | links from cases to automated tests, with verification state |
+| `get_test_cycle`, `list_test_cycles` | read | Viewer | cycles and their results |
+| `list_issues`, `get_issue` | read | Viewer | issues (defects) |
+| `list_custom_fields` | read | Viewer | a project's custom fields |
+| `qc_link_read` | read | Viewer | read-only escape hatch for any other `GET` under the API root |
+| `create_test_cycle`, `update_test_cycle_status`, `duplicate_test_cycle`, `update_test_cycle_cases` | read-write | Tester | create, close or reopen, duplicate a cycle; add or drop its cases |
+| `record_test_results` | read-write | Tester | record `pass`, `fail` or `skipped` in an open cycle |
+| `create_test_case`, `update_test_case`, `sync_test_cases` | read-write | Tester | create, change, move or retire cases; bulk push by source ID |
+| `link_test_case_requirements`, `link_test_case_issues` | read-write | Tester | link or unlink a case to requirements or issues |
+| `link_automation`, `unlink_automation`, `verify_automation_links` | read-write | Tester | add or remove (one at a time) a case's automation link; ask QC-Link to verify links |
+| `create_shared_step`, `update_shared_step` | read-write | Tester | create or change a shared step group |
+| `define_custom_field` | read-write | Project Admin | add a custom field (never edits one) |
+| `delete_shared_step` | read-write | Project Admin | delete one **unused** shared step group, confirmed by its exact name |
+
 ---
 
 ## What you can ask it
