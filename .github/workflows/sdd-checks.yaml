@@ -3,8 +3,7 @@ name: sdd-checks
 # Repo-local SDD checks. Every path below is repo-relative, so this file is byte-identical in
 # qc-link-backend and qc-link-frontend.
 #
-# This workflow NEVER touches the PR body. The org-shared auto-pr.yaml (which delegates to
-# the project) owns the body; this one only posts a sticky comment.
+# This workflow NEVER touches the PR body. It only posts a sticky comment.
 
 on:
   pull_request:
