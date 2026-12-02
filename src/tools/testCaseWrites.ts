@@ -111,7 +111,7 @@ const caseView = (raw: Record<string, unknown>): Record<string, unknown> => {
 export const createTestCase = defineWriteTool({
     name: 'create_test_case',
     description:
-        'CHANGES QC-LINK: add a test case to a project, with its steps, in a folder path such as ["Property Owner","Leases","Renewal"] (missing folders are created, existing ones are never renamed or moved). Give sourceId (such as TC-ACH-001 from innago-functional-cases) so asking again for the same case creates nothing and returns the one that exists. New cases are "ready". To change an existing case use update_test_case. Nothing here deletes.' + SHARED_STEP_SENTENCE + AUTOMATION_LINKS_SENTENCE + PROVENANCE_SENTENCE,
+        'CHANGES QC-LINK: add a test case to a project, with its steps, in a folder path such as ["Property Owner","Leases","Renewal"] (missing folders are created, existing ones are never renamed or moved). Give sourceId (such as TC-ACH-001 from example-functional-cases) so asking again for the same case creates nothing and returns the one that exists. New cases are "ready". To change an existing case use update_test_case. Nothing here deletes.' + SHARED_STEP_SENTENCE + AUTOMATION_LINKS_SENTENCE + PROVENANCE_SENTENCE,
     schema: z.object({
         projectId: z.string().min(1),
         title: z.string().trim().min(1).max(500),

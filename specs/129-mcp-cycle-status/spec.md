@@ -8,9 +8,9 @@ repo_role: mcp
 sibling_repo: null       # MCP-only. The backend gap this exposes (`closed` unknown to the API) is its own issue, not a half of this feature
 sibling_spec: null
 sibling_issue: null
-owner: vishal.tyagi@taazaa.com
+owner: maintainer@example.com
 last_updated: 2026-11-05
-approved_by: vishal.tyagi@taazaa.com
+approved_by: maintainer@example.com
 approved_on: 2026-11-05   # 0.5.0 (FR-8, FR-9: adopt backend 130 / contract 2.22) approved by the owner in session 2026-11-05 ("small changes, already approved from my side"); earlier: 0.3.0 and 0.4.0 re-approved by the owner in session the same day (rulings on closed cycles; subset and case edits)
 ---
 

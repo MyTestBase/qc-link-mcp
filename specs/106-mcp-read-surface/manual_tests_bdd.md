@@ -1,6 +1,6 @@
 # BDD Scenarios: MCP Read Surface over QC-Link
 
-**Feature**: `106-mcp-read-surface` · **Spec**: [spec.md](./spec.md) · **Issue**: innago-property-management/qc-link-mcp#4
+**Feature**: `106-mcp-read-surface` · **Spec**: [spec.md](./spec.md) · **Issue**: MyTestBase/qc-link-mcp#4
 **Functional cases**: [`../functional/read-surface/functional-cases.md`](../functional/read-surface/functional-cases.md) — FC-MCP-58, FC-MCP-41
 
 Gate 5, and gate 8's evidence. Both journeys were walked **through a real MCP client** (`@modelcontextprotocol/sdk`'s `Client` over `StdioClientTransport`) against a **real QC-Link** running locally on the merged backend (`e19b6e6`).

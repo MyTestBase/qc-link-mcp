@@ -1,7 +1,7 @@
 # Implementation Plan: The adoption pass asks QC-Link for cases without a source ID (MCP)
 
 **Feature**: `138-mcp-adoption-uses-missing-filter` · **Spec**: [spec.md](./spec.md) — `Approved` 2026-11-12
-**Branch**: `feat/138-mcp-adoption-uses-missing-filter` · **Issue**: innago-property-management/qc-link-mcp#70 · **Sibling**: backend #754 (PR #755)
+**Branch**: `feat/138-mcp-adoption-uses-missing-filter` · **Issue**: MyTestBase/qc-link-mcp#70 · **Sibling**: backend #754 (PR #755)
 
 ## Constitution check
 

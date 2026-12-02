@@ -8,7 +8,7 @@ Covers what automation cannot: a real MCP client against a real QC-Link, the tok
 
 ## Preconditions
 
-- Environment: dev `https://api-dev-qc-link.innago.com`, project `inn-fun-cases` (key IFC), repository `innago-playwright` registered, its access token set; one existing link (`IFC-572` → `TC-PO-EXP-0015`)
+- Environment: dev `https://api.your-qc-link.example.com`, project `inn-fun-cases` (key IFC), repository `example-playwright` registered, its access token set; one existing link (`IFC-572` → `TC-PO-EXP-0015`)
 - Seed data: a scratch case created for the walk and removed after it
 - Accounts: a Tester with a read-write token, a Viewer with a read-write token, a read-only token
 
@@ -31,7 +31,7 @@ Then the project read lists the link with its state and says how many are unveri
 ### Scenario 2.1: link, repeat, refusals
 ```gherkin
 Given a scratch case with no links and a read-write token
-When I call link_automation with innago-playwright and TC-PO-EXP-0016
+When I call link_automation with example-playwright and TC-PO-EXP-0016
   And I repeat the call
   And I call it with TC-po-exp-0012, with TC-PO-EXP-015 and with an unregistered slug
 Then the first call links and the repeat says alreadyLinked with the existing link
@@ -68,7 +68,7 @@ When I read the project's automation coverage and gaps through qc_link_read
 Then coverage returns totalTestCases, linkedTestCasesCount and the per-repository breakdown
   And gaps returns one bounded page and says how many more exist
 ```
-**Result**: ☐ Not run through a client (#64). Coverage read on dev 2026-11-11 (browser session): 4,666 cases, 1 linked, `innago-playwright` 1 (proves FR-4 AC-4.1 at the API only)
+**Result**: ☐ Not run through a client (#64). Coverage read on dev 2026-11-11 (browser session): 4,666 cases, 1 linked, `example-playwright` 1 (proves FR-4 AC-4.1 at the API only)
 
 ## FR-5
 
@@ -88,7 +88,7 @@ Then that repository is reported as not checked, with QC-Link's reason, and no l
 ### Scenario 6.1: links travel with a case
 ```gherkin
 Given a read-write token
-When I call create_test_case with automationLinks [{repo: innago-playwright, caseId: TC-PO-EXP-0016}]
+When I call create_test_case with automationLinks [{repo: example-playwright, caseId: TC-PO-EXP-0016}]
   And I call it with one off-rule id
   And I run sync_test_cases as a dry run with automationLinks, then for real, then again
 Then the case is created and linked, and the off-rule one is reported on its case while the case is still written

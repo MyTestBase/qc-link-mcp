@@ -7,8 +7,8 @@ brd_sources: [BRD-INTEG-2]
 repo_role: mcp
 sibling_repo: qc-link-backend   # the API half is already merged: backend 132 (contract 2.23) and 133 (contract 2.24)
 sibling_spec: ../qc-link-backend/specs/133-case-sync-bulk-api/spec.md   # 132 is ../qc-link-backend/specs/132-case-sync-api-gaps/spec.md
-sibling_issue: innago-property-management/qc-link-backend#720
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-backend#720
+owner: maintainer@example.com
 last_updated: 2026-11-05
 ---
 
@@ -33,7 +33,7 @@ those into QC-Link:
 - **133 / 2.24** — a case has a real **source repository and source ID** that can be written, read and
   searched; cases can be synced in bulk (up to 200 per call) by source ID with a preview; the case list can be
   filtered by custom-field value. Existing cases labelled `source:<id>` were given the pair
-  (`innago-functional-cases`, `<id>`) by a one-off backfill.
+  (`example-functional-cases`, `<id>`) by a one-off backfill.
 
 This feature makes the MCP use them, so a sync of the whole corpus is a handful of calls instead of
 hundreds, a repeat sync is cheap, and answers come from QC-Link rather than from guesses made here. It
@@ -90,7 +90,7 @@ few calls and a second run is nearly free.
 | 1 | Gating | One `CONTRACT_FEATURES` entry per capability at the minor that introduced it: `caseLinkResults`, `caseCustomPropertiesPatch`, `caseIssues` at **2.23**; `caseSourceId`, `caseCustomPropertyFilter`, `caseSync` at **2.24**. `NEWEST_USED_CONTRACT` becomes **2.24** | One entry per release; no gating | The convention in `version.ts`: an older QC-Link silently ignores an unknown input | version.ts; backend contract history 2.23, 2.24 |
 | 2 | Older QC-Link | Every tool does what it does today. A **new input** that would be silently ignored is refused by name; an **existing input** keeps working by the old path (D-6) | Refuse everything new; require the newest QC-Link | Self-hosted clients are skewed by design (`BRD-INTEG-2` §7.1) | 106 FR-12; owner decision D-6 |
 | 3 | Source ID, write | On ≥2.24 `create_test_case`, `update_test_case` and `sync_test_cases` send `sourceRepo` + `sourceId` **and** still write the `source:<id>` label (D-1) | Column only | A label keeps older readers, older QC-Link and the pre-134 scan working on the same project | assumed — flag for review |
-| 4 | Source repository | Configuration value `QC_LINK_SOURCE_REPO`, default `innago-functional-cases` (D-3), read once at startup like the other variables; never a secret, never logged with the token | A required tool argument on every call | The one repository this server serves today is the default the backend backfill used; an argument invites a repository that does not match the backfill | assumed — flag for review |
+| 4 | Source repository | Configuration value `QC_LINK_SOURCE_REPO`, default `example-functional-cases` (D-3), read once at startup like the other variables; never a secret, never logged with the token | A required tool argument on every call | The one repository this server serves today is the default the backend backfill used; an argument invites a repository that does not match the backfill | assumed — flag for review |
 | 5 | Finding cases | On ≥2.24 `list_test_cases` and `get_test_case` send `sourceId` / `sourceIdPrefix` / `sourceRepo` to QC-Link. The substring `labels` scan stays for `label` and for older QC-Link | Keep scanning | Exact and prefix are the server's job now; no 100-page scans | backend 133 FR-2 |
 | 6 | Custom-field filter | New `customProperty` argument on `list_test_cases`: an object of field name or key → value, at most 5, sent as `customProperty[<name>]=<value>`; refused by name below 2.24 (D-5) | Filter client-side | QC-Link filters by type (equality; contains for multiselect) | backend 133 FR-3; assumed — flag for review |
 | 7 | Links | On ≥2.23 the link tools read `linked`/`unlinked`/`skipped` from the answer and do **not** re-read; they keep checking the case and ids locally first | Re-read as today | QC-Link now reports what it did; one request less per call | backend 132 |
@@ -110,7 +110,7 @@ few calls and a second run is nearly free.
 |---|---|---|
 | D-1 | Write both the source ID column **and** the `source:<id>` label on create/update/sync, or the column only? | **Both.** Older readers, an older QC-Link and the adoption pass all rely on the label; the cost is one label per case. Revisit when no reader depends on labels. |
 | D-2 | For label-only cases, a one-time adoption pass here (bounded to 20 pages), or ask the owner to re-run a backend backfill? | **Adoption pass here**, bounded; refuse with instructions when the bound is hit. A backfill re-run needs backend access and a deploy and can race the MCP. |
-| D-3 | `sourceRepo` from `QC_LINK_SOURCE_REPO` defaulting to `innago-functional-cases`, or a required tool argument? | **Configuration value with that default**: it equals the backfill's repository, and nobody has a second repository yet. |
+| D-3 | `sourceRepo` from `QC_LINK_SOURCE_REPO` defaulting to `example-functional-cases`, or a required tool argument? | **Configuration value with that default**: it equals the backfill's repository, and nobody has a second repository yet. |
 | D-4 | Per-call cap 200 on ≥2.24 (the server's cap), 100 below? | **Yes.** The server enforces 200; below 2.24 the 131 cap stays. |
 | D-5 | New argument names `sourceRepo` (on list/get) and `customProperty` (on list)? | **Yes**; they mirror QC-Link's own parameter names. |
 | D-6 | On an older QC-Link: fall back, or refuse by name? | **New inputs are refused by name; existing inputs keep working** by today's path. |
@@ -173,7 +173,7 @@ A source ID written by this server is a real source ID.
 
 **Acceptance criteria**
 - AC-5.1 · On 2.24 or newer `create_test_case` with a `sourceId` sends `sourceRepo` and `sourceId` **and** the `source:<id>` label; `update_test_case` with a `sourceId` does the same.
-- AC-5.2 · `sourceRepo` comes from the `QC_LINK_SOURCE_REPO` variable, default `innago-functional-cases`; a blank value falls back to the default; the value in use is named in the tool's answer.
+- AC-5.2 · `sourceRepo` comes from the `QC_LINK_SOURCE_REPO` variable, default `example-functional-cases`; a blank value falls back to the default; the value in use is named in the tool's answer.
 - AC-5.3 · A 409 `SOURCE_ID_EXISTS` from QC-Link is reported as "already exists", names the source ID, creates nothing, and is not retried.
 - AC-5.4 · On a QC-Link below 2.24 only the label is written, exactly as before.
 - AC-5.5 · Replacing a case's labels never drops the source label (unchanged).
@@ -258,7 +258,7 @@ The tools, not endpoints (the endpoints are in §9). No tool is added.
 | `get_test_case` | read | Issues from the case (≥2.23); `sourceRepo`/`sourceId` and filter lookup (≥2.24) | Viewer | FR-3, FR-4 |
 | `list_test_cases` | read | `sourceRepo`, `customProperty` arguments; server filters (≥2.24) | Viewer | FR-4 |
 
-Configuration: `QC_LINK_SOURCE_REPO` (default `innago-functional-cases`) — FR-5.
+Configuration: `QC_LINK_SOURCE_REPO` (default `example-functional-cases`) — FR-5.
 
 Errors: 400 invalid input (named field) · 401 token not accepted · 403 `TOKEN_READ_ONLY`, role or company ·
 404 not found · 409 conflict (`SOURCE_ID_EXISTS`, stale version) · 429 reported, not retried.
@@ -306,7 +306,7 @@ Errors: 400 invalid input (named field) · 401 token not accepted · 403 `TOKEN_
 - **Assumption (verify in T1.1)**: QC-Link reports contract `2.24` once 133 is deployed; the dev QC-Link serves a PR-branch build ahead of `main`, so the live walk is against a **local** 2.24.
 - **Assumption (verify in T4.2)**: a `PUT` carrying only `sourceRepo` and `sourceId` is accepted and bumps nothing else; if it bumps the version, the pass sends the version it read.
 - **Assumption (verify in T3.1)**: the list filter `sourceRepo` alone is honoured (backend 133 AC-2.3).
-- **Assumption**: the backfill's repository (`innago-functional-cases`) is the only one in use; D-3.
+- **Assumption**: the backfill's repository (`example-functional-cases`) is the only one in use; D-3.
 - **Risk**: bumping `NEWEST_USED_CONTRACT` to 2.24 changes the default of the test doubles, which would send every existing test down the new path. T1.1 pins the doubles to 2.22 so the existing suite is unedited (NFR-2).
 
 ## 13. Change Log
@@ -314,5 +314,5 @@ Errors: 400 invalid input (named field) · 401 token not accepted · 403 `TOKEN_
 | Spec | Date | Req | Change | Why |
 |---|---|---|---|---|
 | 0.1.0 | 2026-11-04 | — | initial draft, for the owner's review | Backend 132 (2.23) and 133 (2.24) merged; qc-link-mcp#50 asks the MCP to adopt them |
-| 0.1.1 | 2026-11-05 | — | status Review → Approved; owner approved D-1..D-6 as recommended (write column and label; bounded adoption pass; `QC_LINK_SOURCE_REPO` default `innago-functional-cases`; cap 200 on ≥2.24; `sourceRepo`/`customProperty` names; new inputs refused by name on older servers) | Owner instruction 2026-11-05 |
+| 0.1.1 | 2026-11-05 | — | status Review → Approved; owner approved D-1..D-6 as recommended (write column and label; bounded adoption pass; `QC_LINK_SOURCE_REPO` default `example-functional-cases`; cap 200 on ≥2.24; `sourceRepo`/`customProperty` names; new inputs refused by name on older servers) | Owner instruction 2026-11-05 |
 | 0.1.2 | 2026-11-05 | FR-6 | AC-6.4 and TD 11: labels preserved when not named; source label added to new cases (found on the live walk: sending `[source:<id>]` for every case dropped other labels and was never `unchanged`) | Live walk on local QC-Link 2.24 |

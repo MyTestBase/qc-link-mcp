@@ -1,7 +1,7 @@
 # Implementation Plan: <Feature Title>
 
 **Feature**: `<NNN>-<slug>` · **Spec**: [spec.md](./spec.md) — must be `Approved` before any task starts
-**Branch**: `feat/<NNN>-<slug>` · **Issue**: innago-property-management/qc-link-mcp#<n>
+**Branch**: `feat/<NNN>-<slug>` · **Issue**: MyTestBase/qc-link-mcp#<n>
 
 ## Constitution check
 

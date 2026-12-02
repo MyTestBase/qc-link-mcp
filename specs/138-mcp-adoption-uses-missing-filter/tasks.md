@@ -1,7 +1,7 @@
 # Tasks: The adoption pass asks QC-Link for cases without a source ID (MCP)
 
 **Feature**: `138-mcp-adoption-uses-missing-filter` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#70
+**Issue**: MyTestBase/qc-link-mcp#70
 
 ## Gate legend
 

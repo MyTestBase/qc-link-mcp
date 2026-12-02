@@ -8,7 +8,7 @@ repo_role: backend
 sibling_repo: null
 sibling_spec: null
 sibling_issue: null
-owner: vishal.tyagi@taazaa.com
+owner: maintainer@example.com
 last_updated: 2026-09-15
 ---
 

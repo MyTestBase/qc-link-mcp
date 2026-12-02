@@ -6,7 +6,7 @@ brd_sources: [BRD-INTEG-2]
 version: 1.0.0
 status: Draft                        # Draft → Review → Approved → Maintained → Deprecated
 last_updated: 2026-11-05
-owner: vishal.tyagi@taazaa.com
+owner: maintainer@example.com
 coverage_target: 100%
 automation_status: 0% automated (0/91) — designed before any code; 84 AUTOMATABLE, 1 SEMI, 6 MANUAL (planned: 93% automatable or partly)
 ---

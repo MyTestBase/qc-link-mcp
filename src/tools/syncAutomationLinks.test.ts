@@ -19,7 +19,7 @@ type Body = { cases: Array<Record<string, unknown>> };
 const link = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
     id: 'l-1',
     testCaseId: 'tc-x',
-    repositorySlug: 'innago-playwright',
+    repositorySlug: 'example-playwright',
     caseId: 'TC-PO-EXP-0015',
     verificationState: 'unverified',
     staleReason: null,
@@ -51,7 +51,7 @@ const wire = (opts: {
     const c = fake.client as unknown as Record<string, unknown>;
     c.get = async (path: string, query?: Record<string, string | number | undefined>): Promise<QcLinkResult<unknown>> => {
         requests.push(`GET ${path}`);
-        if (path === REPOS) return opts.repos ?? ok({ data: [{ id: 'r-1', slug: 'innago-playwright' }] });
+        if (path === REPOS) return opts.repos ?? ok({ data: [{ id: 'r-1', slug: 'example-playwright' }] });
         if (path === CASES) {
             const label = typeof query?.labels === 'string' ? query.labels : undefined;
             if (label === undefined) return ok({ data: [], total: 0 });
@@ -92,11 +92,11 @@ interface Done {
     linksNotMade?: number;
     results: Row[];
 }
-const W = [{ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' }];
+const W = [{ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' }];
 
 beforeEach(() => {
     resetAdoptionMemo();
-    configureSourceRepo('innago-functional-cases');
+    configureSourceRepo('example-functional-cases');
 });
 
 describe('[136 FR-6] sync_test_cases with automationLinks', () => {
@@ -113,12 +113,12 @@ describe('[136 FR-6] sync_test_cases with automationLinks', () => {
         );
         expect(out.created).toBe(2);
         expect(out.linksMade).toBe(1);
-        expect(out.results.find((r) => r.sourceId === 'A-1')?.links).toEqual([expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'linked' })]);
+        expect(out.results.find((r) => r.sourceId === 'A-1')?.links).toEqual([expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'linked' })]);
         expect(out.results.find((r) => r.sourceId === 'A-2')).not.toHaveProperty('links');
         const syncBody = w.bodies.find((b) => b.path === SYNC)?.body as Body;
         expect(JSON.stringify(syncBody)).not.toContain('automationLinks');
         expect(w.requests.indexOf(`POST ${SYNC}`)).toBeLessThan(w.requests.findIndex((r) => r.includes('automation-links') && r.startsWith('POST')));
-        expect(w.bodies.find((b) => b.path === `${CASES}/tc-A-1/automation-links`)?.body).toEqual({ repositorySlug: 'innago-playwright', caseId: 'TC-PO-EXP-0015' });
+        expect(w.bodies.find((b) => b.path === `${CASES}/tc-A-1/automation-links`)?.body).toEqual({ repositorySlug: 'example-playwright', caseId: 'TC-PO-EXP-0015' });
     });
 
     it('[NFR-1] the registered repositories are read once for the whole call, however many cases name links', async () => {
@@ -151,7 +151,7 @@ describe('[136 FR-6] sync_test_cases with automationLinks', () => {
             await syncTestCases.run(w.client as never, {
                 projectId: 'p1',
                 cases: [
-                    { sourceId: 'E-1', title: 'x', automationLinks: [{ repo: 'innago-playwright', caseId: 'TC-FIN-PLACEPAY-030' }] },
+                    { sourceId: 'E-1', title: 'x', automationLinks: [{ repo: 'example-playwright', caseId: 'TC-FIN-PLACEPAY-030' }] },
                     { sourceId: 'E-2', title: 'y', automationLinks: [{ repo: 'in-playwright-mock', caseId: 'TC-EXP-0020' }] },
                 ],
             })
@@ -208,7 +208,7 @@ describe('[136 FR-6] sync_test_cases with automationLinks', () => {
         const cases = Array.from({ length: 60 }, (_, i) => ({ sourceId: `J-${i}`, title: `t${i}`, ...(i < 2 ? { automationLinks: W } : {}) }));
         const out = parse<{ preview: boolean; results: Row[] }>(await syncTestCases.run(w.client as never, { projectId: 'p1', cases }));
         expect(out.preview).toBe(true);
-        expect(out.results[0]?.links).toEqual([expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'would_link' })]);
+        expect(out.results[0]?.links).toEqual([expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015', outcome: 'would_link' })]);
         expect(out.results[5]).not.toHaveProperty('links');
         expect(w.requests.some((r) => r.startsWith('POST') && r.endsWith('/automation-links'))).toBe(false);
         expect(w.requests.filter((r) => r === `POST ${SYNC}`).every(() => true)).toBe(true);

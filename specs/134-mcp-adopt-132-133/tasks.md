@@ -1,7 +1,7 @@
 # Tasks: MCP adopts backend 132 and 133 — use what QC-Link now does itself
 
 **Feature**: `134-mcp-adopt-132-133` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#50 · **Backend**: 132 (contract 2.23), 133 (contract 2.24, backend#720) — both merged
+**Issue**: MyTestBase/qc-link-mcp#50 · **Backend**: 132 (contract 2.23), 133 (contract 2.24, backend#720) — both merged
 
 ## Gate legend
 
@@ -50,7 +50,7 @@ Tasks marked **[P]** may run in parallel (different files, no shared state).
   - files: `src/tools/testCases.ts`, `src/mappers/entities.ts`, `src/tools/caseReads.ts`
   - evidence: impl+unit 2026-11-05: `testCases.ts` (`sourceRepo`, `customProperty`, server filters, `resolveBySource` via `?sourceId=`), `entities.ts` (sourceId/sourceRepo from the case). Tests: `src/tools/adopt133.test.ts` (FR-4, 9 cases).
 
-- [x] **T3.2** — `FR-5` — `create_test_case` / `update_test_case` send `sourceRepo`/`sourceId` and still the `source:<id>` label on ≥2.24; `QC_LINK_SOURCE_REPO` (default `innago-functional-cases`); 409 `SOURCE_ID_EXISTS` reported as already exists
+- [x] **T3.2** — `FR-5` — `create_test_case` / `update_test_case` send `sourceRepo`/`sourceId` and still the `source:<id>` label on ≥2.24; `QC_LINK_SOURCE_REPO` (default `example-functional-cases`); 409 `SOURCE_ID_EXISTS` reported as already exists
   - [x] spec · [x] impl · [x] unit · [!] integration (no tests/integration file added; the live walks drive the same calls against a real QC-Link, as in 128/129/131) · [~] bdd (N/A: the live-walk record in T5.V is the scenario evidence, as in 128/129/131) · [~] k6 (N/A: no HTTP surface) · [~] e2e (N/A: no UI) · [x] live · [!] 9 (not pursued — owner ruling 2026-11-04, see "Gate 9 — owner ruling" at the end of this file)
   - files: `src/config.ts`, `src/tools/testCaseWrites.ts`, `src/tools/caseSupport.ts`, `src/config.test.ts`
   - evidence: impl+unit 2026-11-05: `config.ts` `QC_LINK_SOURCE_REPO`, `caseSupport.ts` `configureSourceRepo`/`sourceRepo`, `errors.ts` keeps `code` for 409 `SOURCE_ID_EXISTS`, `testCaseWrites.ts`. Tests: `adopt133.test.ts` (FR-5, 9 cases), `src/config134.test.ts` (3).
@@ -83,7 +83,7 @@ Tasks marked **[P]** may run in parallel (different files, no shared state).
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended.

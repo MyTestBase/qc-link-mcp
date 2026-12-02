@@ -1,7 +1,7 @@
 # Tasks: MCP Cycle Status — change a cycle's status, duplicate a cycle
 
 **Feature**: `129-mcp-cycle-status` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#40 · amendment 0.5.0: #60
+**Issue**: MyTestBase/qc-link-mcp#40 · amendment 0.5.0: #60
 
 ## Gate legend
 
@@ -43,7 +43,7 @@ artifact, smoke-checked
 
 - [x] **T3.V** Feature verification — walk through a real MCP stdio client against a running QC-Link: proof the API accepts `closed`; each status in turn; the closed refusal; a duplicate with a task-named copy; a read token sees neither tool; NFR-2 timing; NFR-3 in the web app
   - [x] spec · [x] impl · [x] unit · [!] integration (as T1.1) · [~] bdd (N/A: this walk is the BDD) · [~] k6 (N/A: no HTTP surface) · [~] e2e (N/A: no UI) · [x] live · [!] 9 (not pursued — owner ruling 2026-11-04, see "Gate 9 — owner ruling" at the end of this file)
-  - evidence: through a real MCP stdio client (`dist/index.js`) against local QC-Link 2.21 (backend on the local Docker Postgres, verified by its sockets), project "Walk 113", account vishal.tyagi@taazaa.com (super_admin).
+  - evidence: through a real MCP stdio client (`dist/index.js`) against local QC-Link 2.21 (backend on the local Docker Postgres, verified by its sockets), project "Walk 113", account maintainer@example.com (super_admin).
     - **NFR-3**: `audit_logs` holds 2 CREATE and 5 UPDATE rows for the walk cycles, each `authSource = token`, with `authTokenId` set and `userId` = the owner; the cycle rows carry `ownerId`/`updatedById`.
     - **Not walked**: a Viewer or other-company role (no such account locally; QC-Link's 403 handling is unit-tested and the refusal path is shared with 128); the web-app screen itself (verified in the database instead).
     - Tokens created for the walk were revoked afterwards and their files deleted; the local backend was stopped. Walk data (4 cycles named "Walk 129 …") remains in the local "Walk 113" project.
@@ -93,7 +93,7 @@ artifact, smoke-checked
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended.

@@ -7,8 +7,8 @@ brd_sources: [BRD-INTEG-2]
 repo_role: mcp
 sibling_repo: qc-link-frontend   # the UI half: create/edit parity and the Verify result table
 sibling_spec: ../../../qc-link-frontend/specs/136-automation-links-ui-parity/spec.md
-sibling_issue: innago-property-management/qc-link-frontend#395
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-frontend#395
+owner: maintainer@example.com
 last_updated: 2026-11-11
 ---
 
@@ -19,16 +19,16 @@ last_updated: 2026-11-11
 > the contract, not a design).
 > Implementation may not begin until `status: Approved` (Constitution, Principle III).
 
-Tracker: `innago-property-management/qc-link-mcp#62`. Paired frontend feature: `136-automation-links-ui-parity`
+Tracker: `MyTestBase/qc-link-mcp#62`. Paired frontend feature: `136-automation-links-ui-parity`
 (same number, per the workspace pairing rule); the backend needs **no** change (§12).
 
 ## 1. Overview
 
-A QA working in the `innago-functional-cases` workspace can already ask Claude to create and edit test
+A QA working in the `example-functional-cases` workspace can already ask Claude to create and edit test
 cases in QC-Link, and to say *whether* a case is automated (`automationStatus`: `not_automated`,
 `automated`, `partially_automated`, `manual_only`, `on_hold`, `blocked`). What Claude cannot do is say
 **which automated test** the case is covered by. That is the **automation link**: a case's pointer to a
-case id in a registered automation repository (for Innago, `innago-playwright`). Without it a case says
+case id in a registered automation repository (for Acme, `example-playwright`). Without it a case says
 "automated" while QC-Link has no way to show it, verify it, count it or run it. The workspace's own
 design notes list this as an open gap (`docs/qc-link-sync.md`, gap 8, "Phase 3, not designed").
 
@@ -57,7 +57,7 @@ because of a status. It only says when the two look inconsistent.
 - **Deleting a case, a repository or a run.** The only removal added is a single link (D-1).
 - **Importing or reconciling an automation repository's corpus** (feature 113's link plans and import).
   Coverage and gaps are *read*; bulk mapping is not offered here.
-- **Mapping other repositories' ids.** `in-playwright-mock` and `innago-performance` are not registered
+- **Mapping other repositories' ids.** `in-playwright-mock` and `example-performance` are not registered
   on dev; ids that came from them are not linkable here (§12, Appendix A).
 - **Any backend or frontend change.** Both are separate features/specs (the frontend half is paired).
 - **Choosing which repository a case belongs to.** The caller names the repository; the server does not guess.
@@ -66,11 +66,11 @@ because of a status. It only says when the two look inconsistent.
 
 ### Primary flow
 **As a** Tester (the QC-Link role that may change links), **I want** to tell Claude "this case is
-automated by `TC-PO-EXP-0015` in `innago-playwright`" and have the case's status and its link set
+automated by `TC-PO-EXP-0015` in `example-playwright`" and have the case's status and its link set
 together, **so that** QC-Link shows, verifies and counts the automation instead of only labelling it.
 
-1. Given a read-write token and a project with `innago-playwright` registered, when Claude calls
-   `link_automation` for a case with repository `innago-playwright` and case id `TC-PO-EXP-0015`, then
+1. Given a read-write token and a project with `example-playwright` registered, when Claude calls
+   `link_automation` for a case with repository `example-playwright` and case id `TC-PO-EXP-0015`, then
    the link exists and the result says so; asking again changes nothing and says it already existed.
 2. Given a functional-cases workspace run that syncs 200 cases, when the sync payload names an
    `automationLinks` entry for some cases, then each case is written and each link reported per case; a
@@ -117,7 +117,7 @@ together, **so that** QC-Link shows, verifies and counts the automation instead 
 `list_automation_links` returns a case's automation links, or every link in a project, each with its repository slug, automation case id, verification state, stale reason, successor, resolved document path and last-verified time.
 
 **Acceptance criteria**
-- AC-1.1 · Given project `inn-fun-cases` on dev, when called with the project only, then it returns the project's links; the one existing link reads `TC-PO-EXP-0015`, repository `innago-playwright`, state and path as QC-Link holds them.
+- AC-1.1 · Given project `inn-fun-cases` on dev, when called with the project only, then it returns the project's links; the one existing link reads `TC-PO-EXP-0015`, repository `example-playwright`, state and path as QC-Link holds them.
 - AC-1.2 · Given a case, identified by id, key or `sourceId`, when called with it, then only that case's links are returned; a case with none returns an empty list and says so.
 - AC-1.3 · A read-only token may call it; a Viewer may call it.
 - AC-1.4 · Every row says `verificationState` is `unverified` when it has never been verified, and the result states how many are unverified, so "no stale links" is never presented as "all verified".
@@ -129,7 +129,7 @@ together, **so that** QC-Link shows, verifies and counts the automation instead 
 `link_automation` adds a link from a test case to an automation case id in a registered repository, and asking again for the same link creates nothing and returns the existing one.
 
 **Acceptance criteria**
-- AC-2.1 · Given a registered repository `innago-playwright` and id `TC-PO-EXP-0015`, when called for a case with neither link, then the link is created and the result names the repository, the id and the case.
+- AC-2.1 · Given a registered repository `example-playwright` and id `TC-PO-EXP-0015`, when called for a case with neither link, then the link is created and the result names the repository, the id and the case.
 - AC-2.2 · Given the same call repeated, then nothing is created and the result says `alreadyLinked: true` with the existing link.
 - AC-2.3 · An id not matching the automation case id rule (T-3) — for example `TC-FIN-PLACEPAY-030` (three digits) or `TC-po-exp-0012` (lower case) — is refused before any request, the message quoting the rule and one valid example. The id is never repaired.
 - AC-2.4 · A repository slug not registered in the project is refused in words, listing the registered slugs, before anything is written.
@@ -176,7 +176,7 @@ The project's automation coverage and its automation gaps can be read: how many 
 `create_test_case`, `update_test_case` and `sync_test_cases` accept an optional list of automation links (`automationLinks`: each a repository slug and an automation case id) and set them together with the case, reporting each case's link outcome and never failing a case because of a link (T-4).
 
 **Acceptance criteria**
-- AC-6.1 · Given `create_test_case` with `automationLinks: [{repo:"innago-playwright", caseId:"TC-PO-EXP-0015"}]`, then the case is created, the link made, and the result lists `links: [{repo, caseId, outcome:"linked"}]`.
+- AC-6.1 · Given `create_test_case` with `automationLinks: [{repo:"example-playwright", caseId:"TC-PO-EXP-0015"}]`, then the case is created, the link made, and the result lists `links: [{repo, caseId, outcome:"linked"}]`.
 - AC-6.2 · Given a link that is refused (unregistered repository, id off the rule, QC-Link refusal), then the case is still written, and its row carries `outcome:"not_linked"` with the reason.
 - AC-6.3 · Ids off the rule and unregistered slugs are detected for the whole payload **before** any case is written, and reported per case, so a 200-case sync does not discover the problem 150 cases in. The cases are still written (T-4); only the bad links are skipped.
 - AC-6.4 · `update_test_case` adds the named links and **never removes** a link it was not told to; an `automationLinks` list is a set of links to ensure, not the case's full list. Removal is `unlink_automation` only.
@@ -233,7 +233,7 @@ Every refusal QC-Link gives for an automation call is shown as received, and the
 ## 7. Success Criteria
 
 - **SC-1**: A QA can say "link `TC-PO-EXP-0015` to this case" and, in the QC-Link Automation view, the case shows the link, verified, with its document path.
-- **SC-2**: A 200-case sync from `innago-functional-cases` that names links lands every case and shows, per case, whether its link was made — and no case is lost because a link was refused.
+- **SC-2**: A 200-case sync from `example-functional-cases` that names links lands every case and shows, per case, whether its link was made — and no case is lost because a link was refused.
 - **SC-3**: After a sync, "which cases are marked automated with no link" is one question with one answer, and the answer is a warning list, not a silent change.
 
 ## 8. API Surface
@@ -293,9 +293,9 @@ QC-Link API surface consumed:
 ## 12. Assumptions & Dependencies
 
 - **Depends on:** QC-Link's automation routes as they exist at contract 2.25 (backend features 112 and 113, `Implemented`); backend `tokenPermission.ts` (a read-write token may call any route its owner could; a read token only safe methods and a short list of POSTs, none of which is a link route).
-- **Depends on:** a repository registered in the project (`innago-playwright` on dev) and, for verification to read anything, an access token or the GitHub App on it — set in the UI, outside this feature. Checked 2026-11-11: with the token set, verification of the one link returned `valid` with resolved path `docs/manual-test-cases/propertyOwner/expenses.md`.
+- **Depends on:** a repository registered in the project (`example-playwright` on dev) and, for verification to read anything, an access token or the GitHub App on it — set in the UI, outside this feature. Checked 2026-11-11: with the token set, verification of the one link returned `valid` with resolved path `docs/manual-test-cases/propertyOwner/expenses.md`.
 - **Assumption:** the automation case id rule (T-3) stays four digits; if QC-Link relaxes it, the local check must follow (it is one constant).
-- **Assumption (ids):** the playwright corpus uses `TC-<AREA>-NNNN` for all 2,117 ids; 1,199 functional-cases cases carry `Source-ref: playwright:<same id>` (Appendix A). Cases whose ids come from `in-playwright-mock` (1,208) or `innago-performance` (448) are not linkable until those repositories are registered.
+- **Assumption (ids):** the playwright corpus uses `TC-<AREA>-NNNN` for all 2,117 ids; 1,199 functional-cases cases carry `Source-ref: playwright:<same id>` (Appendix A). Cases whose ids come from `in-playwright-mock` (1,208) or `example-performance` (448) are not linkable until those repositories are registered.
 - **Dependency, not blocking:** the paired frontend feature (`136-automation-links-ui-parity`) shows the same links; the two halves do not depend on each other to function.
 
 ## 13. Change Log
@@ -309,7 +309,7 @@ QC-Link API surface consumed:
 
 ---
 
-## Appendix A — Guidance for the `innago-functional-cases` workspace (non-normative)
+## Appendix A — Guidance for the `example-functional-cases` workspace (non-normative)
 
 Not a requirement of this server; it records what the 2026-11-11 scan of the two repositories found so
 the caller maps cases correctly. The server never applies this mapping itself (T-5).
@@ -320,7 +320,7 @@ three-digit ids; 1,164 four-digit ids equal a playwright corpus id. `Source-ref:
 `playwright:`, 1,208 `mock:`, 448 `performance:`.
 
 **Linkable:** a case whose `Source-ref` is `playwright:<id>` **and** whose `Automation:` line says
-`playwright-live: Automated`, `Automated (partial)` or `Automated (fixme)` — link `<id>` in `innago-playwright`.
+`playwright-live: Automated`, `Automated (partial)` or `Automated (fixme)` — link `<id>` in `example-playwright`.
 **Not linkable (yet):** `mock:` and `performance:` refs, three-digit ids, and anything whose repository is not registered.
 
 | Functional-cases `Automation:` line | `automationStatus` the caller sets | Link | Reason text |

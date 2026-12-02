@@ -7,10 +7,10 @@ brd_sources: [BRD-INTEG-7, BRD-INTEG-8]
 repo_role: mcp
 sibling_repo: qc-link-backend
 sibling_spec: ../qc-link-backend/specs/124-personal-access-token-management/spec.md
-sibling_issue: innago-property-management/qc-link-backend#601
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-backend#601
+owner: maintainer@example.com
 last_updated: 2026-10-26
-approved_by: vishal.tyagi@taazaa.com
+approved_by: maintainer@example.com
 approved_on: 2026-10-26
 ---
 
@@ -22,9 +22,9 @@ approved_on: 2026-10-26
 > every decision flagged *"flag for review"* in §4 is confirmed as written, with the TD-6 amendment below.
 
 **Paired work under the same number `124`**: backend
-[`qc-link-backend#601`](https://github.com/innago-property-management/qc-link-backend/issues/601) (merged,
+[`qc-link-backend#601`](https://github.com/example-org/qc-link-backend/issues/601) (merged,
 live, API contract **2.5**) and frontend
-[`qc-link-frontend#314`](https://github.com/innago-property-management/qc-link-frontend/issues/314) (the
+[`qc-link-frontend#314`](https://github.com/example-org/qc-link-frontend/issues/314) (the
 Settings → API tokens tab). This repo's tracking issue is `qc-link-mcp#21`. FR numbers are per-repo; a
 cross-repo reference is fully qualified, e.g. `124-backend:FR-8`.
 

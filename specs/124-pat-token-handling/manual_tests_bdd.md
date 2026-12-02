@@ -1,6 +1,6 @@
 # BDD Scenarios: MCP Personal Access Token Handling
 
-**Feature**: `124-pat-token-handling` · **Spec**: [spec.md](./spec.md) · **Issue**: innago-property-management/qc-link-mcp#21
+**Feature**: `124-pat-token-handling` · **Spec**: [spec.md](./spec.md) · **Issue**: MyTestBase/qc-link-mcp#21
 **Functional cases**: [`../functional/token-handling/functional-cases.md`](../functional/token-handling/functional-cases.md) — FC-TOK-58, 60, 61, 62, 63
 
 Gate 5, and gate 8's evidence. Each journey is to be walked **through a real MCP client**
@@ -10,7 +10,7 @@ QC-Link on API contract 2.5**. A unit test calling a function directly is not ga
 **Walked 2026-10-26** against a **local QC-Link** (a fresh clone of `qc-link-backend` `main`, API contract
 **2.6**, on `:3472`, in a throwaway database that was dropped afterwards), with the **built** server
 (`node dist/index.js`) driven by `@modelcontextprotocol/sdk`'s `Client` over `StdioClientTransport`. Real
-tokens were created through the backend's own session API (a throwaway user in the "Taazaa" company) and
+tokens were created through the backend's own session API (a throwaway user in the "Acme" company) and
 read from a file by the walk script; no token was ever printed, and the script asserted that no 8-character
 run of any token appeared in any output ("LEAK" never fired). Each `Walked:` block records what happened.
 
@@ -52,7 +52,7 @@ Feature: The server knows whose token it holds
 ```
 
 **Walked:** 2026-10-26, MCP SDK `Client` over stdio, `QC_LINK_URL=http://localhost:3472` only (no API address).
-- Read-write token "gate8 rw 30d": stderr — `connected to QC-Link (http://localhost:3472/api/v1) as Gate Eight (developer), in company Taazaa, using token "gate8 rw 30d" with read-write permission, ending 2026-11-25 (UTC).` then `ready — 14 tools available`; no warning; no email; no token. The MCP `instructions` carried the same sentence (what an assistant answers "which QC-Link am I connected to?" from). `list_projects` succeeded (`isError` false). With **both** variables set the same report printed and requests went to the API address.
+- Read-write token "gate8 rw 30d": stderr — `connected to QC-Link (http://localhost:3472/api/v1) as Gate Eight (developer), in company Acme, using token "gate8 rw 30d" with read-write permission, ending 2026-11-25 (UTC).` then `ready — 14 tools available`; no warning; no email; no token. The MCP `instructions` carried the same sentence (what an assistant answers "which QC-Link am I connected to?" from). `list_projects` succeeded (`isError` false). With **both** variables set the same report printed and requests went to the API address.
 - Token with ~30 h left, created 6 days earlier (a 7-day token): the report and the instructions both carried `warning: This token ends 2026-10-27 (UTC) (in 29 hours). Create a new token at <page>…`; the warning was **not** appended to the `list_projects` result. A **fresh** 7-day token printed **no** warning (TD-6: threshold 42 h once `createdAt` is known — the live introspection does return `createdAt`).
 - Cut-short token (last 8 characters removed): the process exited non-zero in 263 ms with `QC_LINK_TOKEN has 67 characters; a QC-Link token has 75 (or 69 for a Legacy token). It looks cut short or has extra characters. Create a new token at Settings → API tokens in QC-Link (<QC-Link web address>/settings?tab=pat) and copy it whole.` — no part of the token. (A malformed token is refused before any request; that no request is made is asserted in `startup.test.ts` and `tokenHandling.test.ts`, not from the live backend's log.)
 

@@ -182,7 +182,7 @@ orchestrator. An issue reconstructed at merge time is a changelog, not a status.
 Resolve the card's item id once, then reuse it:
 
 ```bash
-ITEM=$(gh project item-list 45 --owner innago-property-management --limit 200 --format json \
+ITEM=$(gh project item-list 45 --owner acme-property-management --limit 200 --format json \
   | jq -r '.items[] | select(.content.number==<n>) | .id')
 ```
 
@@ -197,14 +197,14 @@ Swap the label in the same breath — the card and the label must agree, and exa
 label at a time:
 
 ```bash
-gh issue edit <n> --repo innago-property-management/qc-link-mcp \
+gh issue edit <n> --repo MyTestBase/qc-link-mcp \
   --add-label "status:in-progress" --remove-label "status:ready"
 ```
 
 Comment evidence per gate as it closes:
 
 ```bash
-gh issue comment <n> --repo innago-property-management/qc-link-mcp --body \
+gh issue comment <n> --repo MyTestBase/qc-link-mcp --body \
   "Gate **unit** ✅ — \`npm run test:unit\` 142/142, coverage 84% on \`src/services/sla.service.ts\` (FR-7, FR-8)."
 ```
 

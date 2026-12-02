@@ -16,7 +16,7 @@ cd "$ROOT" 2>/dev/null || true
 COMMON="$ROOT/.specify/scripts/bash/common.sh"
 GATES="spec impl unit integration bdd k6 e2e live deploy"
 BOARD=45
-OWNER=innago-property-management
+OWNER=acme-property-management
 
 out=""
 add() { out="${out}$1"$'\n'; }

@@ -148,8 +148,8 @@ brd_sources: [BRD-RBAC-3]
 repo_role: mcp
 sibling_repo: qc-link-backend
 sibling_spec: ../qc-link-backend/specs/042-audit-log/spec.md
-sibling_issue: innago-property-management/qc-link-backend#88
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-backend#88
+owner: maintainer@example.com
 last_updated: 2026-09-15
 ```
 

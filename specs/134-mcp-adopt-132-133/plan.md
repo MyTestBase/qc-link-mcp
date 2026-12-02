@@ -1,6 +1,6 @@
 # Plan: MCP adopts backend 132 and 133 — use what QC-Link now does itself
 
-**Feature**: `134-mcp-adopt-132-133` · **Spec**: [spec.md](./spec.md) (Approved, 0.1.2) · **Issue**: innago-property-management/qc-link-mcp#50 · **Sibling**: backend 132 (`../qc-link-backend/specs/132-case-sync-api-gaps/spec.md`), 133 (`../qc-link-backend/specs/133-case-sync-bulk-api/spec.md`, issue backend#720)
+**Feature**: `134-mcp-adopt-132-133` · **Spec**: [spec.md](./spec.md) (Approved, 0.1.2) · **Issue**: MyTestBase/qc-link-mcp#50 · **Sibling**: backend 132 (`../qc-link-backend/specs/132-case-sync-api-gaps/spec.md`), 133 (`../qc-link-backend/specs/133-case-sync-bulk-api/spec.md`, issue backend#720)
 
 ## Architecture
 
@@ -25,7 +25,7 @@ sync_test_cases ≥2.24: [adoption pass, once per project per process] ─► dr
   `NEWEST_USED_CONTRACT`. Bumping it to 2.24 would send every existing test down the new path, so T1.1 gives
   them an explicit default of `2.22`; new tests pass `2.23` / `2.24` explicitly. No existing test file is edited.
 - **Source repository**: `QC_LINK_SOURCE_REPO` is read once in `src/config.ts` beside the other variables and
-  handed to the case tools; default `innago-functional-cases`; blank → default.
+  handed to the case tools; default `example-functional-cases`; blank → default.
 - **Sync**: `src/tools/syncTestCases.ts` gains a server-side branch next to the existing one. It builds one
   request per ≤200 cases, uses `dryRun: true` for the preview (>50 writes still needs `confirmWrites`), and maps
   QC-Link's `results[]` into the answer shape the tool already returns plus the failure codes in words.
@@ -50,7 +50,7 @@ All six owner decisions are in spec §4 and are `assumed — flag for review`; t
 
 - **D-1** write both the column and the `source:<id>` label (recommended) — column only is a one-line change in T3.2/T4.1 if the owner chooses it, but breaks the adoption pass's input and the older-server path.
 - **D-2** a bounded adoption pass here (20 pages of 100) — recommended over asking for a backend backfill re-run.
-- **D-3** `QC_LINK_SOURCE_REPO`, default `innago-functional-cases` — recommended over a required argument.
+- **D-3** `QC_LINK_SOURCE_REPO`, default `example-functional-cases` — recommended over a required argument.
 - **D-4** per-call cap 200 on ≥2.24, 100 below.
 - **D-5** argument names `sourceRepo` and `customProperty`.
 - **D-6** new inputs refused by name on older servers; existing inputs keep working (recommended).

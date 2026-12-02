@@ -16,7 +16,7 @@ Given I am signed in as a Tester with a registered in-playwright-mock
 When I link a test case to MC-AT-07
 Then the link is created
 ```
-**Result**: ☑ Pass — walked live 2026-11-12 through a stdio SDK client on 2.27: link_automation MC-AT-07 → linked; TC-po-exp-0012 → refused locally naming the rule, nothing written (vishal.tyagi session, 2026-11-12)
+**Result**: ☑ Pass — walked live 2026-11-12 through a stdio SDK client on 2.27: link_automation MC-AT-07 → linked; TC-po-exp-0012 → refused locally naming the rule, nothing written (maintainer session, 2026-11-12)
 
 ### Scenario 1.2: a typo
 ```gherkin
@@ -24,4 +24,4 @@ Given the same setup
 When I link a test case to TC-po-exp-0012
 Then it is refused and the accepted format is named; nothing is stored
 ```
-**Result**: ☑ Pass — walked live 2026-11-12 through a stdio SDK client on 2.27: link_automation MC-AT-07 → linked; TC-po-exp-0012 → refused locally naming the rule, nothing written (vishal.tyagi session, 2026-11-12)
+**Result**: ☑ Pass — walked live 2026-11-12 through a stdio SDK client on 2.27: link_automation MC-AT-07 → linked; TC-po-exp-0012 → refused locally naming the rule, nothing written (maintainer session, 2026-11-12)

@@ -6,7 +6,7 @@ brd_sources: [BRD-INTEG-2]
 version: 1.0.0
 status: Draft                        # Draft → Review → Approved → Maintained → Deprecated
 last_updated: 2026-09-17
-owner: vishal.tyagi@taazaa.com
+owner: maintainer@example.com
 coverage_target: 100%
 automation_status: 0% automated (0/64) — 60 automatable, 93.8% automated+automatable
 ---
@@ -269,9 +269,9 @@ No requirement has an entirely empty row.
 
 | Gap | Requirement | Why open | Owner |
 |---|---|---|---|
-| FC-MCP-60 cannot be automated or repeated | FR-13 / AC-13.4 | The subject is someone seeing it for the first time. Becomes a release-checklist item, run once per meaningful change to the instructions | vishaltyagi-tz |
-| FC-MCP-58's UI half depends on `qc-link-frontend` 106 | FR-13 / AC-13.1 | The Profile page issues a token and **shows the user nothing** ([frontend#92](https://github.com/innago-property-management/qc-link-frontend/issues/92)). Until that ships, step one of the setup instructions cannot be completed by a QA at all | vishaltyagi-tz |
-| FC-MCP-61's judgement half | AC-9.2 / SC-3 | Whether a tool description disambiguates is only answerable by watching a model choose | vishaltyagi-tz |
+| FC-MCP-60 cannot be automated or repeated | FR-13 / AC-13.4 | The subject is someone seeing it for the first time. Becomes a release-checklist item, run once per meaningful change to the instructions | example-user |
+| FC-MCP-58's UI half depends on `qc-link-frontend` 106 | FR-13 / AC-13.1 | The Profile page issues a token and **shows the user nothing** ([frontend#92](https://github.com/example-org/qc-link-frontend/issues/92)). Until that ships, step one of the setup instructions cannot be completed by a QA at all | example-user |
+| FC-MCP-61's judgement half | AC-9.2 / SC-3 | Whether a tool description disambiguates is only answerable by watching a model choose | example-user |
 
 Requirement coverage is **100%**; these are execution gaps, not coverage gaps.
 

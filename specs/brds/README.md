@@ -15,7 +15,7 @@ The rules that make a BRD valid are in
 `../../../qc-link-backend/specs/brds/BRD-INTEG-2-qc-link-mcp-server.md` — **Approved 2026-09-16**,
 with no open questions, for the read surface (§2.1) and §2.3–§2.7. It authorizes that implementation.
 Its §2.2 write detail is a later **Draft** amendment — see the cross-repo table below. Backend issue
-[#96](https://github.com/innago-property-management/qc-link-backend/issues/96).
+[#96](https://github.com/example-org/qc-link-backend/issues/96).
 
 It is there because it was raised in a QC-Link-wide R&D pass alongside five backend-owned BRDs, and
 because **BRD IDs are append-only and per-repo**: an `INTEG` BRD raised here would start again at

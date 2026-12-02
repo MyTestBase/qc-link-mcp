@@ -73,7 +73,7 @@ export const toLinkView = (raw: unknown): LinkView => {
 /** One link to ensure on a case: the repository's slug and the automation case id. */
 export const automationLinkInput = z
     .object({
-        repo: z.string().trim().min(1).max(100).describe('The registered automation repository\'s slug, such as innago-playwright.'),
+        repo: z.string().trim().min(1).max(100).describe('The registered automation repository\'s slug, such as example-playwright.'),
         caseId: z.string().trim().min(1).max(100).describe('The automation case id: TC-<AREA>-NNNN such as TC-PO-EXP-0015; on QC-Link API contract 2.27 or newer also a two-to-four-digit number and an optional letter, such as MC-AT-07.'),
     })
     .strict();

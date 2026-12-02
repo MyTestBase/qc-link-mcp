@@ -1,7 +1,7 @@
 # Tasks: MCP Automation Links, Coverage and Status-vs-Link Warnings
 
 **Feature**: `136-mcp-automation-links` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: [qc-link-mcp#62](https://github.com/innago-property-management/qc-link-mcp/issues/62)
+**Issue**: [qc-link-mcp#62](https://github.com/MyTestBase/qc-link-mcp/issues/62)
 
 ## Gate legend
 
@@ -87,7 +87,7 @@ Merged as #63 (`1578c297`, 2026-11-11); issue #62 closed. `BRD-INTEG-2` 1.5.0 (b
 
 Owner ruling 2026-11-11 (in session): limited live testing, and the walk through a real MCP client is **waived and registered as a follow-up, qc-link-mcp#64**. Every task's `live` gate is therefore `[!]`, never `[x]`: the tools themselves were **not** invoked through a client. Constitution Principle IV forbids `[~]` for gate 8.
 
-What was run instead, on dev `inn-fun-cases`, through a signed-in browser session (not the MCP tools): the API behaviour the tools assume. A duplicate link answers 409 with no `code` in the body (the tools treat it by status); a bad or 3-digit id answers 422 `AUTOMATION_CASE_ID_INVALID`; an unregistered repository answers 422 `AUTOMATION_REPOSITORY_NOT_REGISTERED`; add then read then remove then read on a scratch case behaved as expected and `automationStatus` stayed `not_automated`; the scratch case was deleted (404 afterwards). Verify on `innago-playwright` returned `1 valid, 0 stale`.
+What was run instead, on dev `inn-fun-cases`, through a signed-in browser session (not the MCP tools): the API behaviour the tools assume. A duplicate link answers 409 with no `code` in the body (the tools treat it by status); a bad or 3-digit id answers 422 `AUTOMATION_CASE_ID_INVALID`; an unregistered repository answers 422 `AUTOMATION_REPOSITORY_NOT_REGISTERED`; add then read then remove then read on a scratch case behaved as expected and `automationStatus` stayed `not_automated`; the scratch case was deleted (404 afterwards). Verify on `example-playwright` returned `1 valid, 0 stale`.
 
 ## Still owed
 

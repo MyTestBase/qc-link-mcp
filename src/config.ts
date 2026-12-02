@@ -32,7 +32,7 @@ export interface Config {
 }
 
 /** The repository the backend's backfill gave existing `source:<id>` cases (feature 134 D-3). */
-export const DEFAULT_SOURCE_REPO = 'innago-functional-cases';
+export const DEFAULT_SOURCE_REPO = 'example-functional-cases';
 
 export class ConfigError extends Error {
     constructor(message: string) {

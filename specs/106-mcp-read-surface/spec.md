@@ -3,14 +3,14 @@ feature: "106"
 slug: mcp-read-surface
 version: 0.3.2
 status: Approved         # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
-approved_by: vishal.tyagi@taazaa.com
+approved_by: maintainer@example.com
 approved_on: 2026-11-11   # re-approved by the owner in session after the 0.3.2 amendment (AC-9.1: 17 read tools, 136 D-2); 2026-11-05 for 0.3.0 (16 read tools, 135 D-1)
 brd_sources: [BRD-INTEG-2]
 repo_role: mcp
 sibling_repo: qc-link-backend
 sibling_spec: ../../../qc-link-backend/specs/106-mcp-read-surface/spec.md
-sibling_issue: innago-property-management/qc-link-backend#111
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-backend#111
+owner: maintainer@example.com
 last_updated: 2026-11-11
 ---
 
@@ -402,7 +402,7 @@ The last two rows are the whole reason for the paired backend feature.
 **Filters newer than contract 1.0 are used only against a QC-Link that reports them.** A same-major
 older QC-Link is compatible (FR-12) but silently ignores a filter parameter it predates, so a tool
 that sent one would present an unfiltered list as the answer. Adoption of the 1.1 / 1.2 filters is
-in [qc-link-mcp#12](https://github.com/innago-property-management/qc-link-mcp/pull/12) (open as of
+in [qc-link-mcp#12](https://github.com/MyTestBase/qc-link-mcp/pull/12) (open as of
 2026-10-20): each filter is gated on the contract minor reported at the handshake, and below it the
 tool keeps the explicit "this QC-Link cannot …" refusal.
 

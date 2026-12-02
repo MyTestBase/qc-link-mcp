@@ -10,11 +10,11 @@ bookkeeping: the issue and its board card are the part of the artifact chain oth
 this repo's own SDD artifacts (`specs/<NNN>-<slug>/`) live only in the working tree until a PR
 carries them out.
 
-- **Repo**: `innago-property-management/qc-link-mcp`
-- **Sibling repo**: `innago-property-management/qc-link-backend` — a feature spanning both gets a
+- **Repo**: `MyTestBase/qc-link-mcp`
+- **Sibling repo**: `example-org/qc-link-backend` — a feature spanning both gets a
   paired issue there; see "Issue granularity" below.
-- **Board**: [board 45](https://github.com/orgs/innago-property-management/projects/45/views/1) — org
-  `innago-property-management`, project number `45`. **Both repos' issues live on this one board.**
+- **Board**: [board 45](https://github.com/orgs/example-org/projects/45/views/1) — org
+  `acme-property-management`, project number `45`. **Both repos' issues live on this one board.**
 
 ## Trigger phrases — hard stops
 
@@ -45,7 +45,7 @@ Tasks are tracked inside each issue by the nine-gate checklist and by per-gate c
 further sub-issues, unless the feature is large enough that sub-issues genuinely help — then use a
 parent issue with sub-issues rather than several unrelated ones.
 
-Every issue is created with `--assignee vishaltyagi-tz`.
+Every issue is created with `--assignee example-user`.
 
 ## Board identifiers
 
@@ -53,7 +53,7 @@ Resolved once against the live board on 2026-09-15 — do not re-derive them:
 
 | Thing | Value |
 |---|---|
-| Project number / owner | `45` / `innago-property-management` |
+| Project number / owner | `45` / `acme-property-management` |
 | Project node id | `PVT_kwDOC5ScIs4Bh-Q7` |
 | `Status` field id | `PVTSSF_lADOC5ScIs4Bh-Q7zhg378s` |
 | Option `Backlog` | `be901342` |
@@ -67,7 +67,7 @@ Resolved once against the live board on 2026-09-15 — do not re-derive them:
 > the option list rather than appending, so every id changes — including ones that kept their name.
 > After any change to a board field's options, re-read and update this table:
 > ```bash
-> gh project field-list 45 --owner innago-property-management --format json \
+> gh project field-list 45 --owner acme-property-management --format json \
 >   | jq -r '.fields[] | select(.name=="Status") | .options[] | "\(.id)  \(.name)"'
 > ```
 > Never carry an id forward assuming it survived.
@@ -126,28 +126,28 @@ Copied from the spec — the same wording, so review is against one text.
 **Create (state 1 → 2)**
 
 ```bash
-gh issue create --repo innago-property-management/qc-link-mcp \
-  --title "<type>: <what changes>" --body-file /tmp/issue.md --assignee vishaltyagi-tz \
+gh issue create --repo MyTestBase/qc-link-mcp \
+  --title "<type>: <what changes>" --body-file /tmp/issue.md --assignee example-user \
   --label "enhancement,status:ready,feature:<NNN>-<slug>"
 
-gh project item-add 45 --owner innago-property-management --url <issue-url>
+gh project item-add 45 --owner acme-property-management --url <issue-url>
 
 # post the implementation plan, then move Backlog -> Ready
-gh issue comment <n> --repo innago-property-management/qc-link-mcp --body-file /tmp/plan.md
+gh issue comment <n> --repo MyTestBase/qc-link-mcp --body-file /tmp/plan.md
 gh project item-edit --project-id PVT_kwDOC5ScIs4Bh-Q7 --id <item-id> \
   --field-id PVTSSF_lADOC5ScIs4Bh-Q7zhg378s --single-select-option-id 40053f44
 ```
 
 Get `<item-id>` for an issue:
 ```bash
-gh project item-list 45 --owner innago-property-management --limit 200 --format json \
+gh project item-list 45 --owner acme-property-management --limit 200 --format json \
   | jq -r '.items[] | select(.content.number==<n>) | .id'
 ```
 
 **Start work (state 3)**
 
 ```bash
-gh issue edit <n> --repo innago-property-management/qc-link-mcp \
+gh issue edit <n> --repo MyTestBase/qc-link-mcp \
   --add-label "status:in-progress" --remove-label "status:ready"
 gh project item-edit --project-id PVT_kwDOC5ScIs4Bh-Q7 --id <item-id> \
   --field-id PVTSSF_lADOC5ScIs4Bh-Q7zhg378s --single-select-option-id ed19c40c
@@ -157,21 +157,21 @@ A card still in `Backlog` means the plan comment was never posted — go back an
 **Ready for review (state 4)**
 
 ```bash
-gh issue comment <n> --repo innago-property-management/qc-link-mcp --body-file /tmp/gates.md   # the /qc-gate table
-gh issue edit <n> --repo innago-property-management/qc-link-mcp \
+gh issue comment <n> --repo MyTestBase/qc-link-mcp --body-file /tmp/gates.md   # the /qc-gate table
+gh issue edit <n> --repo MyTestBase/qc-link-mcp \
   --add-label "status:in-review" --remove-label "status:in-progress"
 gh project item-edit --project-id PVT_kwDOC5ScIs4Bh-Q7 --id <item-id> \
   --field-id PVTSSF_lADOC5ScIs4Bh-Q7zhg378s --single-select-option-id 865835c9
 
 # PR opens automatically on push — see qc-gitflow — then link it
-gh issue comment <n> --repo innago-property-management/qc-link-mcp --body "PR: <pr-url>"
+gh issue comment <n> --repo MyTestBase/qc-link-mcp --body "PR: <pr-url>"
 ```
 
 **Merged and deployed (state 5)** — gate 9 evidence
 
 ```bash
-gh issue comment <n> --repo innago-property-management/qc-link-mcp --body-file /tmp/deploy-evidence.md
-gh issue edit <n> --repo innago-property-management/qc-link-mcp \
+gh issue comment <n> --repo MyTestBase/qc-link-mcp --body-file /tmp/deploy-evidence.md
+gh issue edit <n> --repo MyTestBase/qc-link-mcp \
   --add-label "status:in-qa" --remove-label "status:in-review"
 gh project item-edit --project-id PVT_kwDOC5ScIs4Bh-Q7 --id <item-id> \
   --field-id PVTSSF_lADOC5ScIs4Bh-Q7zhg378s --single-select-option-id 2204de4a
@@ -185,7 +185,7 @@ run, and the runbook path used.
 ```bash
 gh project item-edit --project-id PVT_kwDOC5ScIs4Bh-Q7 --id <item-id> \
   --field-id PVTSSF_lADOC5ScIs4Bh-Q7zhg378s --single-select-option-id bb38efc9
-gh issue close <n> --repo innago-property-management/qc-link-mcp \
+gh issue close <n> --repo MyTestBase/qc-link-mcp \
   --comment "<closure summary: what shipped, evidence, PR>"
 ```
 
@@ -212,7 +212,7 @@ shared reference, not duplicated here.
 
 - Do not create an issue **after** writing code and backdate the plan. The order is the point.
 - Do not open a second issue for the same feature scope in this repo — search first
-  (`gh issue list --repo innago-property-management/qc-link-mcp --label "feature:<NNN>-<slug>" --state all`),
+  (`gh issue list --repo MyTestBase/qc-link-mcp --label "feature:<NNN>-<slug>" --state all`),
   then extend the existing one.
 - Do not close an issue whose gates are not actually closed, or whose PR is not merged.
 - Do not put secrets, tokens, `.env` contents or customer data in an issue body or comment. Issues are

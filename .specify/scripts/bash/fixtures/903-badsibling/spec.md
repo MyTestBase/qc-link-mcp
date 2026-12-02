@@ -7,8 +7,8 @@ brd_sources: [BRD-QC-1]
 repo_role: backend
 sibling_repo: qc-link-frontend
 sibling_spec: ../qc-link-frontend/specs/999-nope/spec.md
-sibling_issue: innago-property-management/qc-link-frontend#999
-owner: vishal.tyagi@taazaa.com
+sibling_issue: example-org/qc-link-frontend#999
+owner: maintainer@example.com
 last_updated: 2026-09-15
 ---
 

@@ -12,7 +12,7 @@ const link = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
     id: 'l-1',
     testCaseId: 'tc-1',
     automationRepositoryId: 'r-1',
-    repositorySlug: 'innago-playwright',
+    repositorySlug: 'example-playwright',
     caseId: 'TC-PO-EXP-0015',
     verificationState: 'valid',
     staleReason: null,
@@ -51,7 +51,7 @@ describe('[FR-1] list_automation_links', () => {
         expect(out.scope).toBe('project');
         expect(out.total).toBe(1);
         expect(out.links[0]).toEqual(
-            expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015', verificationState: 'valid', resolvedPath: 'docs/manual-test-cases/propertyOwner/expenses.md' })
+            expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015', verificationState: 'valid', resolvedPath: 'docs/manual-test-cases/propertyOwner/expenses.md' })
         );
         expect(calls.map((c) => c.path)).toEqual([`${P}/automation/links`]);
     });
@@ -160,8 +160,8 @@ import { fakeWriteClient } from '../../tests/support/fakeWriteClient.js';
 
 const REPOS = `${P}/automation/repositories`;
 const LINKS = `${P}/test-cases/tc-1/automation-links`;
-const repos = ok({ success: true, data: [{ id: 'r-1', slug: 'innago-playwright' }] });
-const base = { projectId: 'p1', testCaseId: 'tc-1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' };
+const repos = ok({ success: true, data: [{ id: 'r-1', slug: 'example-playwright' }] });
+const base = { projectId: 'p1', testCaseId: 'tc-1', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' };
 
 interface Linked {
     linked: boolean;
@@ -180,9 +180,9 @@ describe('[FR-2] link_automation', () => {
         const out = parse<Linked>(await linkAutomation.run(client, base));
         expect(out.linked).toBe(true);
         expect(out.alreadyLinked).toBe(false);
-        expect(out.link).toEqual(expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015', verificationState: 'unverified' }));
+        expect(out.link).toEqual(expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015', verificationState: 'unverified' }));
         expect(out.case).toEqual({ id: 'tc-1', key: 'IFC-1', title: 'Expense is saved' });
-        expect(writes).toEqual([{ method: 'POST', path: LINKS, body: { repositorySlug: 'innago-playwright', caseId: 'TC-PO-EXP-0015' } }]);
+        expect(writes).toEqual([{ method: 'POST', path: LINKS, body: { repositorySlug: 'example-playwright', caseId: 'TC-PO-EXP-0015' } }]);
     });
 
     it('[AC-2.2] the same call again creates nothing and says alreadyLinked with the existing link', async () => {
@@ -225,13 +225,13 @@ describe('[FR-2] link_automation', () => {
         const out = refusalOf(await linkAutomation.run(client, { ...base, repo: 'in-playwright-mock' }));
         expect(out.reason).toBe('invalid_arguments');
         expect(out.text).toContain('not a registered automation repository');
-        expect(out.text).toContain('innago-playwright');
+        expect(out.text).toContain('example-playwright');
         expect(writes).toHaveLength(0);
     });
 
     it('[AC-2.6] exactly one case selector: none or two is refused before any request', async () => {
         const { client, reads } = fakeWriteClient({}, {});
-        const none = refusalOf(await linkAutomation.run(client, { projectId: 'p1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' }));
+        const none = refusalOf(await linkAutomation.run(client, { projectId: 'p1', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' }));
         const two = refusalOf(await linkAutomation.run(client, { ...base, key: 'IFC-1' }));
         expect(none.text).toContain('exactly one of testCaseId, key or sourceId');
         expect(two.text).toContain('exactly one of testCaseId, key or sourceId');
@@ -248,7 +248,7 @@ describe('[FR-2] link_automation', () => {
             },
             {}
         );
-        const out = parse<Linked>(await linkAutomation.run(client, { projectId: 'p1', sourceId: 'TC-ACH-001', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' }));
+        const out = parse<Linked>(await linkAutomation.run(client, { projectId: 'p1', sourceId: 'TC-ACH-001', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' }));
         expect(out.alreadyLinked).toBe(true);
     });
 
@@ -290,7 +290,7 @@ const CASE_UUID = '5a1c2f3e-4b5d-4e6f-8a9b-0c1d2e3f4a5b';
 const LINK_UUID = 'd6f55468-973f-4fea-8b48-0e801d968769';
 const ULINKS = `${P}/test-cases/${CASE_UUID}/automation-links`;
 const ulink = (over: Record<string, unknown> = {}): Record<string, unknown> => link({ id: LINK_UUID, testCaseId: CASE_UUID, ...over });
-const ubase = { projectId: 'p1', testCaseId: CASE_UUID, repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' };
+const ubase = { projectId: 'p1', testCaseId: CASE_UUID, repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' };
 
 interface Unlinked {
     unlinked: boolean;
@@ -313,7 +313,7 @@ describe('[FR-3] unlink_automation', () => {
         );
         const out = parse<Unlinked>(await unlinkAutomation.run(client, ubase));
         expect(out.unlinked).toBe(true);
-        expect(out.link).toEqual(expect.objectContaining({ repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' }));
+        expect(out.link).toEqual(expect.objectContaining({ repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' }));
         expect(out.remainingLinks).toBe(1);
         expect(writes).toEqual([{ method: 'DELETE', path: `${ULINKS}/${LINK_UUID}`, body: undefined }]);
     });
@@ -323,7 +323,7 @@ describe('[FR-3] unlink_automation', () => {
         const out = parse<Unlinked>(await unlinkAutomation.run(client, ubase));
         expect(out.unlinked).toBe(false);
         expect(out.noSuchLink).toBe(true);
-        expect(out.note).toContain('has no link to innago-playwright / TC-PO-EXP-0015');
+        expect(out.note).toContain('has no link to example-playwright / TC-PO-EXP-0015');
         expect(writes).toHaveLength(0);
     });
 
@@ -351,7 +351,7 @@ describe('[FR-3] unlink_automation', () => {
 
     it('exactly one case selector, and a link is named by repository and id: otherwise refused before any request', async () => {
         const { client, reads } = fakeWriteClient({}, {});
-        expect(refusalOf(await unlinkAutomation.run(client, { projectId: 'p1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' })).text).toContain('exactly one of testCaseId, key or sourceId');
+        expect(refusalOf(await unlinkAutomation.run(client, { projectId: 'p1', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' })).text).toContain('exactly one of testCaseId, key or sourceId');
         expect(unlinkAutomation.schema.safeParse({ ...ubase, caseId: undefined }).success).toBe(false);
         expect(reads).toHaveLength(0);
     });
@@ -399,14 +399,14 @@ describe('[FR-5] verify_automation_links', () => {
     });
 
     it('[AC-5.2] an unreadable repository is reported as not checked with QC-Link\'s reason, and says no link state changed', async () => {
-        const reason = 'Could not read the case corpus for innago-property-management/innago-playwright: the GitHub App is not installed on its owner and no access token is set for it';
+        const reason = 'Could not read the case corpus for example-org/example-playwright: the GitHub App is not installed on its owner and no access token is set for it';
         const { client } = fakeWriteClient(
             { [`${P}/automation/links`]: ok({ data: [link({ verificationState: 'unverified', resolvedPath: null, lastVerifiedAt: null })] }) },
-            { [`POST ${VERIFY}`]: ok({ data: outcome({ repositoriesRead: 0, linksChecked: 0, valid: 0, skipped: 1, failures: [{ repositoryId: 'r-1', slug: 'innago-playwright', reason }] }) }) }
+            { [`POST ${VERIFY}`]: ok({ data: outcome({ repositoriesRead: 0, linksChecked: 0, valid: 0, skipped: 1, failures: [{ repositoryId: 'r-1', slug: 'example-playwright', reason }] }) }) }
         );
         const out = parse<Verified>(await verifyAutomationLinks.run(client, { projectId: 'p1' }));
         expect(out.notChecked).toBe(1);
-        expect(out.failures).toEqual([{ repo: 'innago-playwright', reason }]);
+        expect(out.failures).toEqual([{ repo: 'example-playwright', reason }]);
         expect(out.note).toContain('not checked');
         expect(out.note).toContain('no link state was changed');
         expect(out.note).not.toContain('are up to date');
@@ -427,7 +427,7 @@ describe('[FR-5] verify_automation_links', () => {
         );
         const out = parse<Verified>(await verifyAutomationLinks.run(client, { projectId: 'p1' }));
         expect(out.stale).toBe(1);
-        expect(out.staleLinks).toEqual([expect.objectContaining({ caseKey: 'IFC-2', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0099', staleReason: 'superseded', supersededBy: 'TC-PO-EXP-0100' })]);
+        expect(out.staleLinks).toEqual([expect.objectContaining({ caseKey: 'IFC-2', repo: 'example-playwright', caseId: 'TC-PO-EXP-0099', staleReason: 'superseded', supersededBy: 'TC-PO-EXP-0100' })]);
     });
 
     it('[AC-5.5] the stale list is bounded at 20 and says how many more', async () => {

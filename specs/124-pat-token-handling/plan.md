@@ -1,7 +1,7 @@
 # Implementation Plan: MCP Personal Access Token Handling
 
 **Feature**: `124-pat-token-handling` · **Spec**: [spec.md](./spec.md) — `Approved`, v0.2.0
-**Branch**: `feat/124-pat-token-handling` · **Issue**: innago-property-management/qc-link-mcp#21
+**Branch**: `feat/124-pat-token-handling` · **Issue**: MyTestBase/qc-link-mcp#21
 **Siblings**: backend `qc-link-backend#601` (merged, contract 2.5) · frontend `qc-link-frontend#314`
 **Functional cases**: [`../functional/token-handling/functional-cases.md`](../functional/token-handling/functional-cases.md) — 72 cases
 

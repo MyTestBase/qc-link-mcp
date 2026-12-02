@@ -6,7 +6,7 @@ brd_sources: [BRD-INTEG-7, BRD-INTEG-8]
 version: 0.1.0
 status: Draft                        # Draft → Review → Approved → Maintained → Deprecated
 last_updated: 2026-10-26
-owner: vishal.tyagi@taazaa.com
+owner: maintainer@example.com
 coverage_target: 100%
 automation_status: built 2026-10-26 — unit (src/**/*.test.ts), integration (tests/integration/tokenHandling.test.ts) and a live walk; FC-TOK-59 [MANUAL] (release statement, gate 9, pending the first release); FC-TOK-71 partial (the contract and address legs are covered, not the full pairwise matrix); FC-TOK-72 timing recorded in tasks.md T3.V
 ---

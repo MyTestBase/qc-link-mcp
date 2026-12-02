@@ -1,7 +1,7 @@
 # Tasks: MCP Write Surface — cycles, results and cases
 
 **Feature**: `128-mcp-write-surface` · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
-**Issue**: innago-property-management/qc-link-mcp#36
+**Issue**: MyTestBase/qc-link-mcp#36
 
 ## Gate legend
 
@@ -53,17 +53,17 @@ artifact, smoke-checked
 
 ## Phase 4: Documentation and verification
 
-- [x] **T4.1** — `FR-7` — README "Writing to QC-Link" with the `innago-functional-cases` mapping; CLAUDE.md status
+- [x] **T4.1** — `FR-7` — README "Writing to QC-Link" with the `example-functional-cases` mapping; CLAUDE.md status
   - [x] spec · [x] impl · [x] unit (`src/readme.test.ts`: the message table is still verbatim in source) · [~] integration (N/A: documentation) · [~] bdd (N/A: documentation) · [~] k6 (N/A: documentation) · [~] e2e (N/A: documentation) · [x] live (the README's workflow and field mapping are what the T4.V walk executed) · [!] 9 (not pursued — owner ruling 2026-11-04, see "Gate 9 — owner ruling" at the end of this file)
   - files: `README.md`, `CLAUDE.md`
 
-- [x] **T4.V** Feature verification — walked through a real MCP stdio client against local QC-Link (contract 2.21) on project `innago-local`, account vishal.tyagi@taazaa.com
+- [x] **T4.V** Feature verification — walked through a real MCP stdio client against local QC-Link (contract 2.21) on project `example-local`, account maintainer@example.com
   - evidence (2026-11-02): build clean · lint 0 warnings · unit 295/295 · `spec:validate` PASS.
     - **FR-1**: a read token → 14 tools, none that write, startup says "read only"; a read-write token → 18 tools (4 write), startup says "14 read tools and 4 write tools".
-    - **FR-4**: three real cases from `innago-functional-cases` (`TC-ADM-0300`–`0302`, `personas/admin/credit-and-tax/credit-reporting-status.md`) created as INLOC-1…3 with the folders `admin › credit-and-tax › credit-reporting-status` created once; the same source ID again → `alreadyExists`, project still 4 cases. `get_test_case` by key returns the steps.
+    - **FR-4**: three real cases from `example-functional-cases` (`TC-ADM-0300`–`0302`, `personas/admin/credit-and-tax/credit-reporting-status.md`) created as INLOC-1…3 with the folders `admin › credit-and-tax › credit-reporting-status` created once; the same source ID again → `alreadyExists`, project still 4 cases. `get_test_case` by key returns the steps.
     - **FR-5**: priority medium→high by source ID (`changed: [priority]`, version 1); the same again → `updated: false`, no version; steps changed by key (version 2); status → deprecated.
     - **FR-2**: cycle from three keys plus an unknown one → created with 3 cases, `notFound: [INLOC-9999]`, dates defaulted; folder selection → **preview only** (3 cases, the deprecated one excluded, nothing created), then created on `confirmCaseCount: 3`.
-    - **FR-3**: pass, fail with notes, `blocked`, unknown key → `INLOC-1`/`INLOC-2` updated, `INLOC-3` `rejected` ("blocked is not an outcome QC-Link has"), `INLOC-9999` `unmatched`, `partial: true`; re-sent → 2 duplicates, counts unchanged; `get_test_cycle` and QC-Link's own totals agree (1 pass, 1 fail, 1 not executed); executions show origin `manual_assistant` and executor Vishal Tyagi.
+    - **FR-3**: pass, fail with notes, `blocked`, unknown key → `INLOC-1`/`INLOC-2` updated, `INLOC-3` `rejected` ("blocked is not an outcome QC-Link has"), `INLOC-9999` `unmatched`, `partial: true`; re-sent → 2 duplicates, counts unchanged; `get_test_cycle` and QC-Link's own totals agree (1 pass, 1 fail, 1 not executed); executions show origin `manual_assistant` and executor Maintainer.
     - **NFR-2**: 82 results in one call 81 ms, the same again 36 ms (82 duplicates) — counts 63/9/10 match what was sent. The full 200-per-call figure was not reached: 200 cases could not be created in the run because the token's own limit stopped creation at 82 (see below).
     - **Negative / refusal paths**: unknown project → `not_found` (`isError`); update of an unknown key → `not_found`; key + source ID together → `invalid_arguments`; results into a nonexistent cycle → `not_found`; empty cycle selection → `invalid_arguments`; QC-Link's own answer to a read token's POST → 403 `TOKEN_READ_ONLY`. A 200-case creation loop hit QC-Link's per-token limit and the tool answered `rate_limited` with the wait (37 s) and did not retry.
     - **Not walked**: a Viewer or another-company role (no such account on the local instance; QC-Link's refusal handling is unit-tested for 403/404/409); the full 600-result timing against dev.
@@ -92,7 +92,7 @@ No orphans: every FR and NFR is claimed by a task, and every task cites a requir
 
 ## Gate 9 — owner ruling 2026-11-04
 
-**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Innago:
+**Not pursued.** The owner ruled that this server needs no tagged release, no npm publish and no public repository for Acme:
 everyone clones the repo and uses it with the functional-cases repo; publishing is to be reconsidered only if the server is
 expanded to other projects. Every `deploy` line above therefore reads `[!] 9 (…)` — a deliberate non-release, **not** a pass.
 Principle XII of the constitution still says "published release" and has not been amended.

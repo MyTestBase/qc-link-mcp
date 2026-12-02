@@ -100,7 +100,7 @@ may not touch, the contract (if any), the gates it must close, and the honesty i
 
 ```
 Feature: specs/<NNN>-<slug>/  (spec.md is Approved v<x.y.z> — read it first)
-Issue:   innago-property-management/qc-link-mcp#<n>   Branch: <type>/<NNN>-<slug>
+Issue:   MyTestBase/qc-link-mcp#<n>   Branch: <type>/<NNN>-<slug>
 
 You own: T<phase>.<n>, T<phase>.<m>  →  FR-<a>, FR-<b>, NFR-<c>
 Read the acceptance criteria for those requirements. They are your definition of done.
@@ -189,7 +189,7 @@ process that can launch a lane inside `qc-link-backend` from a `qc-link-mcp` ses
 ## (g) Worked example — audit export, backend half
 
 `specs/042-audit-log/spec.md`, `Approved`, `sibling_repo: qc-link-backend`. Issue
-`innago-property-management/qc-link-mcp#88`, `In progress`, branch `feat/042-audit-log`.
+`MyTestBase/qc-link-mcp#88`, `In progress`, branch `feat/042-audit-log`.
 Requirements owned here: `FR-1` `GET /api/audit/export` returns a CSV scoped to the caller's company;
 `FR-2` 403 for a Viewer, 200 for a Super Admin; `NFR-1` p95 < 2s for a 10k-row export at 20 VU.
 

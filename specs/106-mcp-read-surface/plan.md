@@ -1,7 +1,7 @@
 # Implementation Plan: MCP Read Surface over QC-Link
 
 **Feature**: `106-mcp-read-surface` · **Spec**: [spec.md](./spec.md) — `Approved`, v0.1.0
-**Branch**: `feat/106-mcp-read-surface` · **Issue**: innago-property-management/qc-link-mcp#4
+**Branch**: `feat/106-mcp-read-surface` · **Issue**: MyTestBase/qc-link-mcp#4
 **Functional cases**: [`../functional/read-surface/functional-cases.md`](../functional/read-surface/functional-cases.md) — 64 cases
 
 ## Constitution check
@@ -34,7 +34,7 @@ No complexity-tracking entries.
 
 **One dependency is not satisfied, and it bounds what can be claimed.** `qc-link-frontend` 106 has
 not shipped, so the Profile page issues a token and **shows the user nothing**
-([frontend#92](https://github.com/innago-property-management/qc-link-frontend/issues/92)). The
+([frontend#92](https://github.com/example-org/qc-link-frontend/issues/92)). The
 server can be built and tested — a token is obtainable through the API — but **FR-13's fifteen-minute
 unaided setup is unreachable until that lands**, because step one of the instructions cannot be
 completed. Phase 5 says so rather than pretending otherwise.
