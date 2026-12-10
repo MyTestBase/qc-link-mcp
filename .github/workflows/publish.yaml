@@ -44,4 +44,6 @@ jobs:
           fi
 
       # prepublishOnly runs build, lint and the unit suite before anything is uploaded.
-      - run: npm publish --provenance --access public
+      # The trusted publisher grants "npm stage publish" (this account uses staged publishing), not a direct
+      # publish: the version is staged here and approved with 2FA on npmjs.com.
+      - run: npm stage publish --provenance --access public
