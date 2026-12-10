@@ -1,8 +1,8 @@
 ---
 feature: "144"
 slug: mcp-execution-history-plans-milestones
-version: 0.1.1
-status: Approved         # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
+version: 0.1.2
+status: Implemented      # Draft → Review → Approved → Implemented → Deprecated. A human sets Approved.
 approved_by: maintainer@example.com
 approved_on: 2026-12-02   # owner approved in session with decisions as drafted
 brd_sources: [BRD-INTEG-2]
@@ -11,7 +11,7 @@ sibling_repo: null       # no backend half: every route used here already ships 
 sibling_spec: null
 sibling_issue: null
 owner: maintainer@example.com
-last_updated: 2026-12-02
+last_updated: 2026-12-10
 ---
 
 # Specification: Execution history, test plans and milestone testing in the MCP (release 0.2.0)
@@ -265,3 +265,4 @@ read-write token and, in QC-Link, to a Tester or above.
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-02 | — | initial draft | MCP lags QC-Link by contract 2.29–2.48; the largest user-visible gaps are blocked results, history, plans, milestones and server filters |
 | 0.1.1 | 2026-12-02 | — | status Draft → Approved; decisions D-1..D-8 approved as drafted | owner approved in session |
+| 0.1.2 | 2026-12-10 | — | status Approved → Implemented | published as qc-link-mcp@0.2.1 on npm (2026-12-10); live walk 24/24 on contract 2.48; owner instruction in session |
