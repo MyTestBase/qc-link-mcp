@@ -23,7 +23,7 @@
     "node": ">=20"
   },
   "bin": {
-    "qc-link-mcp": "./dist/index.js"
+    "qc-link-mcp": "dist/index.js"
   },
   "main": "./dist/index.js",
   "files": [
