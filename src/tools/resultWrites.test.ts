@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { recordTestResults, MAX_RESULTS_PER_CALL } from './resultWrites.js';
+import { recordTestResults, MAX_RESULTS_TOTAL } from './resultWrites.js';
 import { CYCLE_STATUSES } from './cycleStatusWrites.js';
 import { fakeWriteClient } from '../../tests/support/fakeWriteClient.js';
 import { ok, refused, parse, refusalOf } from '../../tests/support/fakeClient.js';
@@ -140,10 +140,10 @@ describe('FR-3: record_test_results', () => {
         expect(writes).toEqual([]);
     });
 
-    it('[FR-3] AC-3.5: more than 200 results in one call is refused at the boundary', () => {
-        const many = Array.from({ length: MAX_RESULTS_PER_CALL + 1 }, (_, i) => ({ testCaseKey: `K-${i}`, status: 'pass' }));
+    it('[FR-3] AC-3.5: more than the 2,000 ceiling (or none) is refused at the boundary', () => {
+        const many = Array.from({ length: MAX_RESULTS_TOTAL + 1 }, (_, i) => ({ testCaseKey: `K-${i}`, status: 'pass' }));
         expect(recordTestResults.schema.safeParse({ projectId: 'p1', cycleId: 'c', results: many }).success).toBe(false);
-        expect(recordTestResults.schema.safeParse({ projectId: 'p1', cycleId: 'c', results: many.slice(0, 200) }).success).toBe(true);
+        expect(recordTestResults.schema.safeParse({ projectId: 'p1', cycleId: 'c', results: many.slice(0, MAX_RESULTS_TOTAL) }).success).toBe(true);
         expect(recordTestResults.schema.safeParse({ projectId: 'p1', cycleId: 'c', results: [] }).success).toBe(false);
     });
 
@@ -223,5 +223,97 @@ describe('FR-6 (feature 129): a closed cycle keeps its results', () => {
         const closed = fakeWriteClient({ [CYCLE]: ok({ ...cycle, status: 'closed' }) }, {});
         await recordTestResults.run(closed.client, { projectId: 'p1', cycleId: 'cy-1', results: one });
         expect(closed.reads).toHaveLength(1);
+    });
+});
+
+describe('[150 FR-3] record_test_results at scale', () => {
+    const many = (n: number): Array<{ testCaseKey: string; status: string }> => Array.from({ length: n }, (_, i) => ({ testCaseKey: `K-${i}`, status: 'pass' }));
+    const echo = (body: unknown): ReturnType<typeof ok> => {
+        const sentBody = (body as { results: unknown[] }).results;
+        return ok({ success: true, data: { results: sentBody.map((_, index) => ({ index, outcome: 'recorded' })) } });
+    };
+
+    it('[150 FR-3] AC-3.1 450 results go in 3 requests, the cycle is read twice, and one outcome per result comes back in order', async () => {
+        const { client, writes, reads } = fakeWriteClient({ [CYCLE]: ok(cycle) }, { [PATH]: echo });
+        const view = parse<View>(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: many(450) }));
+        expect(writes.map((w) => (w.body as { results: unknown[] }).results.length)).toEqual([200, 200, 50]);
+        expect(reads.filter((r) => r.path === CYCLE)).toHaveLength(2);
+        expect(view.sent).toBe(450);
+        expect(view.partial).toBe(false);
+        expect(view.results).toHaveLength(450);
+        expect(view.results.map((r) => r.index)).toEqual(Array.from({ length: 450 }, (_, i) => i));
+        expect(view.results[449]?.testCaseKey).toBe('K-449');
+        expect(view.outcomes).toEqual({ recorded: 450 });
+    });
+
+    it('[150 FR-3] AC-3.2 a failure in the second of three requests keeps the first, sends no third, and says which are which', async () => {
+        const { client, writes } = fakeWriteClient(
+            { [CYCLE]: ok(cycle) },
+            { [PATH]: (body, call) => (call === 2 ? { ok: false, failure: { kind: 'server_error', message: 'boom' } } : echo(body)) }
+        );
+        const view = parse<View & { stoppedBecause: string; requests: number }>(
+            await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: many(450) })
+        );
+        expect(writes).toHaveLength(2);
+        expect(view.sent).toBe(200);
+        expect(view.notSent).toBe(50);
+        expect((view as unknown as { failed: number }).failed).toBe(200);
+        expect(view.partial).toBe(true);
+        expect(view.stoppedBecause).toContain('boom');
+        expect(view.outcomes).toEqual({ recorded: 200, failed: 200, not_sent: 50 });
+        expect(view.results[0]?.outcome).toBe('recorded');
+        expect(view.results[250]?.outcome).toBe('failed');
+        expect(view.results[250]?.message).toContain('may or may not');
+        expect(view.results[449]?.outcome).toBe('not_sent');
+    });
+
+    it('[150 FR-3] AC-3.2 a locally rejected result plus a later failing request keeps every index and count right', async () => {
+        const { client } = fakeWriteClient(
+            { [CYCLE]: ok(cycle) },
+            { [PATH]: (body, call) => (call === 2 ? { ok: false, failure: { kind: 'server_error', message: 'boom' } } : echo(body)) }
+        );
+        const input = [{ testCaseKey: 'BAD-1', status: 'nonsense' }, ...many(400)];
+        const view = parse<View & { failed: number }>(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: input }));
+        expect(view.results).toHaveLength(401);
+        expect(view.results[0]?.outcome).toBe('rejected');
+        expect(view.sent + view.notSent + view.failed).toBe(401);
+        expect(view.results.map((r) => r.index)).toEqual(Array.from({ length: 401 }, (_, i) => i));
+    });
+
+    it('[150 NFR-1] 1,000 results are recorded in exactly 5 requests', async () => {
+        const { client, writes } = fakeWriteClient({ [CYCLE]: ok(cycle) }, { [PATH]: echo });
+        await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: many(1000) });
+        expect(writes).toHaveLength(5);
+    });
+
+    it('[150 FR-3] AC-3.2 negative: a failure of the very first request is a plain refusal with nothing recorded', async () => {
+        const { client } = fakeWriteClient({ [CYCLE]: ok(cycle) }, { [PATH]: { ok: false, failure: { kind: 'token_read_only', message: 'read-only token' } } });
+        expect(refusalOf(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: many(450) })).text).toContain('read-only token');
+    });
+
+    it('[150 FR-3] AC-3.3 a case key repeated in one call is refused before anything is sent', async () => {
+        const { client, writes } = fakeWriteClient({ [CYCLE]: ok(cycle) }, { [PATH]: echo });
+        const text = refusalOf(
+            await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: [{ testCaseKey: 'A-1', status: 'pass' }, { testCaseKey: 'A-1', status: 'fail' }] })
+        ).text;
+        expect(text).toContain('A-1');
+        expect(text).toContain('Nothing was sent');
+        expect(writes).toEqual([]);
+    });
+
+    it('[150 FR-3] AC-3.4 a closed cycle sends nothing, however many results', async () => {
+        const { client, writes } = fakeWriteClient({ [CYCLE]: ok({ ...cycle, status: 'closed', name: 'R1' }) }, { [PATH]: echo });
+        expect(refusalOf(await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: many(450) })).text).toContain('closed');
+        expect(writes).toEqual([]);
+    });
+
+    it('[150 FR-3] AC-3.5 200 results or fewer is one request, as before', async () => {
+        const { client, writes } = fakeWriteClient({ [CYCLE]: ok(cycle) }, { [PATH]: echo });
+        await recordTestResults.run(client, { projectId: 'p1', cycleId: 'cy-1', results: many(200) });
+        expect(writes).toHaveLength(1);
+    });
+
+    it('[150 FR-3] AC-3.6 more than 2,000 results is refused at the boundary', () => {
+        expect(recordTestResults.schema.safeParse({ projectId: 'p1', cycleId: 'c', results: many(2001) }).success).toBe(false);
     });
 });
