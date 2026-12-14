@@ -24,7 +24,7 @@ export interface FakeWriteClient {
 
 export const fakeWriteClient = (
     reads: Record<string, QcLinkResult<unknown>>,
-    writes: Record<string, QcLinkResult<unknown>>,
+    writes: Record<string, QcLinkResult<unknown> | ((body: unknown, callNumber: number) => QcLinkResult<unknown>)>,
     contractVersion: string = DEFAULT_TEST_CONTRACT
 ): FakeWriteClient => {
     const readCalls: RecordedCall[] = [];
@@ -41,6 +41,9 @@ export const fakeWriteClient = (
             writeCalls.push({ method, path, body });
             const answer = writes[`${method} ${path}`];
             if (!answer) throw new Error(`fakeWriteClient: unexpected ${method} ${path}`);
+            if (typeof answer === 'function') {
+                return answer(body, writeCalls.filter((call) => call.method === method && call.path === path).length);
+            }
             return answer;
         };
     const supports = (feature: ContractFeature): boolean => supportsFeature(contractVersion, feature);

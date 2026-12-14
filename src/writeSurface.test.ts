@@ -61,6 +61,7 @@ describe('FR-1: write tools are offered only to a read-write token', () => {
             duplicate_test_cycle: { projectId: 'p1', cycleId: 'c1', name: 'x' },
             update_test_cycle_cases: { projectId: 'p1', cycleId: 'c1', dropTestCaseKeys: ['K-1'] },
             record_test_results: { projectId: 'p1', cycleId: 'c1', results: [{ testCaseKey: 'K-1', status: 'pass' }] },
+            set_cycle_results_by_filter: { projectId: 'p1', cycleId: 'c1', status: 'skipped' },
             create_test_case: { projectId: 'p1', title: 'x' },
             update_test_case: { projectId: 'p1', testCaseId: 't1', priority: 'low' },
             define_custom_field: { projectId: 'p1', fieldName: 'Persona', fieldType: 'text' },
@@ -70,8 +71,8 @@ describe('FR-1: write tools are offered only to a read-write token', () => {
             create_shared_step: { projectId: 'p1', name: 'Log in', steps: [{ action: 'Open the app' }] },
             update_shared_step: { projectId: 'p1', name: 'Log in', steps: [{ action: 'Open the app' }] },
             delete_shared_step: { projectId: 'p1', id: '11111111-2222-4333-8444-555555555555', confirmName: 'Log in' },
-            link_automation: { projectId: 'p1', testCaseId: 't1', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' },
-            unlink_automation: { projectId: 'p1', testCaseId: 't1', repo: 'example-playwright', caseId: 'TC-PO-EXP-0015' },
+            link_automation: { projectId: 'p1', testCaseId: 't1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
+            unlink_automation: { projectId: 'p1', testCaseId: 't1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
             verify_automation_links: { projectId: 'p1' },
         };
 
@@ -98,8 +99,8 @@ describe('NFR-1: a write cannot happen by accident', () => {
         expect(WRITE_TOOL_REGISTRY.find((tool) => tool.name === 'unlink_automation')?.description).toContain('ONE automation link');
     });
 
-    it('[NFR-1] AC-6.4: there are 17 write tools (feature 136 added three, NFR-3), and the shared step and automation tools are among them', () => {
-        expect(WRITE_TOOL_REGISTRY).toHaveLength(17);
+    it('[NFR-1] AC-6.4: there are 18 write tools (feature 136 added three, feature 150 one, NFR-3), and the shared step and automation tools are among them', () => {
+        expect(WRITE_TOOL_REGISTRY).toHaveLength(18);
         expect(WRITE_TOOL_REGISTRY).toHaveLength(MAX_WRITE_TOOLS);
         for (const name of ['create_shared_step', 'update_shared_step', 'delete_shared_step', 'link_automation', 'unlink_automation', 'verify_automation_links']) {
             expect(WRITE_TOOL_REGISTRY.map((tool) => tool.name)).toContain(name);

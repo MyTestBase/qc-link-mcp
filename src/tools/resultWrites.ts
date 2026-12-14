@@ -3,8 +3,10 @@ import { cycleTotals, toCycleSummary, unwrap } from '../mappers/entities.js';
 import { describeFeature } from '../client/version.js';
 import { defineWriteTool, invalidArguments, refusal } from './types.js';
 
-/** QC-Link's per-request cap on results (contract 2.11); a larger run is split by the caller. */
+/** QC-Link's per-request cap on results (contract 2.11): the size of one request this tool sends. */
 export const MAX_RESULTS_PER_CALL = 200;
+/** Feature 150 FR-3 (AC-3.6): the most one call may carry; the tool splits it into requests of MAX_RESULTS_PER_CALL. */
+export const MAX_RESULTS_TOTAL = 2000;
 const OUTCOMES = ['pass', 'fail', 'skipped', 'blocked'] as const;
 type Outcome = (typeof OUTCOMES)[number];
 
@@ -57,7 +59,7 @@ const matchFields = (item: Record<string, unknown>): Partial<ItemOutcome> & { ma
 export const recordTestResults = defineWriteTool({
     name: 'record_test_results',
     description:
-        'CHANGES QC-LINK: record the results of manual testing into a test cycle, by case key (such as ECOM-142): each result is pass, fail, skipped or blocked (blocked needs QC-Link API contract 2.30 or newer and is refused by name on an older one), with optional notes. Recorded as the user, marked as made through the assistant. Every result is kept as its own attempt: a case that already had a result is reported as updated, with the earlier attempt it replaced (kept, not deleted). Sending the same results again is reported as duplicate and changes nothing. Up to 200 per call; split a bigger run. Use after create_test_cycle, or for an existing cycle from list_test_cycles. The results of a closed cycle can never be changed: it is refused and nothing is recorded, so use an open cycle or a copy made with duplicate_test_cycle.',
+        'CHANGES QC-LINK: record the results of manual testing into a test cycle, by case key (such as ECOM-142): each result is pass, fail, skipped or blocked (blocked needs QC-Link API contract 2.30 or newer and is refused by name on an older one), with optional notes. Recorded as the user, marked as made through the assistant. Every result is kept as its own attempt: a case that already had a result is reported as updated, with the earlier attempt it replaced (kept, not deleted). Sending the same results again is reported as duplicate and changes nothing. Up to 2,000 per call: a run above 200 is split into requests automatically and one outcome per result is returned; if a later request fails, the earlier ones stay recorded and the answer lists what was recorded, what failed and what was not sent (sending the same run again is safe). A case key may appear once per call. Use after create_test_cycle, or for an existing cycle from list_test_cycles. The results of a closed cycle can never be changed: it is refused and nothing is recorded, so use an open cycle or a copy made with duplicate_test_cycle.',
     schema: z.object({
         projectId: z.string().min(1),
         cycleId: z.string().min(1),
@@ -77,9 +79,21 @@ export const recordTestResults = defineWriteTool({
                 })
             )
             .min(1)
-            .max(MAX_RESULTS_PER_CALL),
+            .max(MAX_RESULTS_TOTAL),
     }),
     run: async (client, args) => {
+        const seenKeys = new Set<string>();
+        const repeated = new Set<string>();
+        for (const result of args.results) {
+            if (seenKeys.has(result.testCaseKey)) repeated.add(result.testCaseKey);
+            seenKeys.add(result.testCaseKey);
+        }
+        if (repeated.size > 0) {
+            return invalidArguments(
+                `${[...repeated].join(', ')} ${repeated.size === 1 ? 'appears' : 'appear'} more than once. Nothing was sent: give each case once per call (send a later attempt in a separate call).`
+            );
+        }
+
         const rejectedLocally: ItemOutcome[] = [];
         const sent: Sent[] = [];
         const body: Array<Record<string, unknown>> = [];
@@ -137,25 +151,55 @@ export const recordTestResults = defineWriteTool({
             });
         }
 
-        const answer = await client.post(`${cyclePath}/results`, { results: body });
-        if (!answer.ok) return refusal(answer.failure);
+        // Feature 150 FR-3: one request per MAX_RESULTS_PER_CALL results, in order, stopping at the first one that
+        // fails. Results already recorded stay recorded; sending the same run again reports them as duplicates.
+        const fromQcLink: ItemOutcome[] = [];
+        let failedAt: { chunkStart: number; reason: string; message: string } | undefined;
+        for (let start = 0; start < body.length; start += MAX_RESULTS_PER_CALL) {
+            const chunk = body.slice(start, start + MAX_RESULTS_PER_CALL);
+            const answer = await client.post(`${cyclePath}/results`, { results: chunk });
+            if (!answer.ok) {
+                if (start === 0) return refusal(answer.failure);
+                failedAt = { chunkStart: start, reason: answer.failure.kind, message: answer.failure.message };
+                break;
+            }
+            const data = (unwrap<unknown>(answer.data) ?? {}) as Record<string, unknown>;
+            const returned = Array.isArray(data.results) ? (data.results as Array<Record<string, unknown>>) : [];
+            for (const item of returned) {
+                const local = typeof item.index === 'number' ? item.index : -1;
+                const origin = local >= 0 ? sent[start + local] : undefined;
+                fromQcLink.push({
+                    index: origin?.originalIndex ?? -1,
+                    testCaseKey: origin?.testCaseKey ?? '',
+                    outcome: typeof item.outcome === 'string' ? item.outcome : 'unknown',
+                    code: typeof item.code === 'string' ? item.code : undefined,
+                    message: typeof item.message === 'string' ? item.message : undefined,
+                    ...matchFields(item),
+                });
+            }
+        }
+        // After a failed request: its own rows are `failed` (the server may or may not have committed them), and
+        // every later row is `not_sent`. The earlier requests' rows stay as QC-Link reported them.
+        const failedRows = new Set<number>();
+        const afterFailure: ItemOutcome[] =
+            failedAt === undefined
+                ? []
+                : sent.slice(failedAt.chunkStart).map((origin, offset) => {
+                      const inFailedRequest = offset < MAX_RESULTS_PER_CALL;
+                      if (inFailedRequest) failedRows.add(origin.originalIndex);
+                      return {
+                          index: origin.originalIndex,
+                          testCaseKey: origin.testCaseKey,
+                          outcome: inFailedRequest ? 'failed' : 'not_sent',
+                          code: failedAt?.reason,
+                          message: inFailedRequest
+                              ? `The request holding this result failed (${failedAt?.message ?? ''}). It may or may not have been recorded: send the run again; recorded results report as duplicates.`
+                              : 'Not sent because an earlier request failed. Send the run again; recorded results report as duplicates.',
+                      };
+                  });
+        const notSentAfterFailure = afterFailure.filter((item) => item.outcome === 'not_sent');
 
-        const data = (unwrap<unknown>(answer.data) ?? {}) as Record<string, unknown>;
-        const returned = Array.isArray(data.results) ? (data.results as Array<Record<string, unknown>>) : [];
-        const fromQcLink: ItemOutcome[] = returned.map((item) => {
-            const at = typeof item.index === 'number' ? item.index : -1;
-            const origin = sent[at];
-            return {
-                index: origin?.originalIndex ?? at,
-                testCaseKey: origin?.testCaseKey ?? '',
-                outcome: typeof item.outcome === 'string' ? item.outcome : 'unknown',
-                code: typeof item.code === 'string' ? item.code : undefined,
-                message: typeof item.message === 'string' ? item.message : undefined,
-                ...matchFields(item),
-            };
-        });
-
-        const items = [...rejectedLocally, ...fromQcLink].sort((a, b) => a.index - b.index);
+        const items = [...rejectedLocally, ...fromQcLink, ...afterFailure].sort((a, b) => a.index - b.index);
         const tally: Record<string, number> = {};
         for (const item of items) tally[item.outcome] = (tally[item.outcome] ?? 0) + 1;
 
@@ -167,8 +211,10 @@ export const recordTestResults = defineWriteTool({
         const problems = items.filter((item) => !['recorded', 'updated', 'duplicate'].includes(item.outcome)).length;
         return JSON.stringify(
             {
-                sent: body.length,
-                notSent: rejectedLocally.length,
+                sent: body.length - afterFailure.length,
+                notSent: rejectedLocally.length + notSentAfterFailure.length,
+                ...(failedRows.size > 0 ? { failed: failedRows.size } : {}),
+                ...(failedAt !== undefined ? { requests: Math.ceil(failedAt.chunkStart / MAX_RESULTS_PER_CALL) + 1, stoppedBecause: `${failedAt.reason}: ${failedAt.message}` } : {}),
                 outcomes: tally,
                 partial: problems > 0,
                 results: items,

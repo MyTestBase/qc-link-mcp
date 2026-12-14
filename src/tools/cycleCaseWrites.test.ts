@@ -187,3 +187,106 @@ describe('FR-7: update_test_cycle_cases', () => {
         expect(Object.keys(updateTestCycleCases.schema.shape).join(' ')).not.toMatch(/delete|purge/i);
     });
 });
+
+describe('[150 FR-2] add cases to an open cycle by selection', () => {
+    const LIST = '/projects/p1/test-cases';
+    const rows = (n: number, from = 1): Array<Record<string, unknown>> => Array.from({ length: n }, (_, i) => ({ id: `id-${from + i}`, key: `K-${from + i}`, labels: ['smoke'] }));
+    const reads = (inCycle: number[], matched: Array<Record<string, unknown>>, total = matched.length): Record<string, ReturnType<typeof ok>> => ({
+        [CYCLE]: ok(cycleRow()),
+        [EXECUTIONS]: ok(inCycle.map((n) => exec(n))),
+        [LIST]: ok({ items: matched, total }),
+    });
+
+    it('[150 FR-2] AC-2.1 a selection is previewed: nothing is written, the count of cases to add is shown with a fingerprint', async () => {
+        const { client, writes } = fakeWriteClient(reads([1, 2], rows(5)), { [PUT]: ok({}) });
+        const view = parse<{ preview: boolean; willAddFromSelection: number; selectionFingerprint: string; selection: { matched: number; alreadyInCycle: number } }>(
+            await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' } })
+        );
+        expect(writes).toEqual([]);
+        expect(view.preview).toBe(true);
+        expect(view.willAddFromSelection).toBe(3);
+        expect(view.selection).toMatchObject({ matched: 5, alreadyInCycle: 2 });
+        expect(view.selectionFingerprint).toHaveLength(12);
+    });
+
+    it('[150 FR-2] AC-2.2 repeated with the shown count and fingerprint, the cases are added and the cycle keeps its own', async () => {
+        const first = fakeWriteClient(reads([1, 2], rows(5)), { [PUT]: ok({}) });
+        const preview = parse<{ selectionFingerprint: string }>(await updateTestCycleCases.run(first.client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' } }));
+        const { client, writes } = fakeWriteClient(reads([1, 2], rows(5)), { [PUT]: ok({}) });
+        const view = parse<{ changed: boolean; caseCount: number }>(
+            await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' }, confirmAddCount: 3, selectionFingerprint: preview.selectionFingerprint })
+        );
+        expect(view.changed).toBe(true);
+        expect(view.caseCount).toBe(5);
+        expect((writes[0]?.body as { testCaseIds: string[] }).testCaseIds.sort()).toEqual(['id-1', 'id-2', 'id-3', 'id-4', 'id-5']);
+    });
+
+    it('[150 FR-2] AC-2.7 a confirmation with the right count but a changed selection writes nothing and says it changed', async () => {
+        const first = fakeWriteClient(reads([1], rows(4)), { [PUT]: ok({}) });
+        const preview = parse<{ selectionFingerprint: string }>(await updateTestCycleCases.run(first.client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' } }));
+        // same number to add (3), different cases
+        const { client, writes } = fakeWriteClient(reads([1], rows(3, 7)), { [PUT]: ok({}) });
+        const view = parse<{ changed: boolean; changedSincePreview: boolean }>(
+            await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' }, confirmAddCount: 3, selectionFingerprint: preview.selectionFingerprint })
+        );
+        expect(writes).toEqual([]);
+        expect(view.changed).toBe(false);
+        expect(view.changedSincePreview).toBe(true);
+    });
+
+    it('[150 FR-2] AC-2.3 a selection above 1,000 cases is refused and nothing is written', async () => {
+        const { client, writes } = fakeWriteClient(reads([1], rows(100), 1500), { [PUT]: ok({}) });
+        expect(refusalOf(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { status: 'approved' } })).text).toContain('1000');
+        expect(writes).toEqual([]);
+    });
+
+    it('[150 FR-2] AC-2.4 a closed cycle is refused before the selection is read', async () => {
+        const { client, writes } = fakeWriteClient({ [CYCLE]: ok(cycleRow('closed')) }, { [PUT]: ok({}) });
+        expect(refusalOf(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' } })).text).toContain('closed');
+        expect(writes).toEqual([]);
+    });
+
+    it('[150 FR-2] AC-2.5 a selection matching nothing, or only cases already present, changes nothing and says so', async () => {
+        const none = fakeWriteClient(reads([1], []), { [PUT]: ok({}) });
+        expect(parse<{ changed: boolean; note: string }>(await updateTestCycleCases.run(none.client, { projectId: 'p1', cycleId: 'cy-1', select: { label: 'nope' } })).note).toContain('matches no case');
+        const present = fakeWriteClient(reads([1, 2], rows(2)), { [PUT]: ok({}) });
+        const view = parse<{ changed: boolean }>(await updateTestCycleCases.run(present.client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' } }));
+        expect(view.changed).toBe(false);
+        expect(present.writes).toEqual([]);
+    });
+
+    it('[150 FR-2] AC-2.6 a label selection matches exactly, not as a substring', async () => {
+        const { client } = fakeWriteClient(
+            reads([1], [{ id: 'id-2', key: 'K-2', labels: ['smoke'] }, { id: 'id-3', key: 'K-3', labels: ['smoke-extended'] }]),
+            { [PUT]: ok({}) }
+        );
+        const view = parse<{ willAddFromSelection: number }>(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { label: 'smoke' } }));
+        expect(view.willAddFromSelection).toBe(1);
+    });
+
+    it('[150 FR-2] AC-2.1 negative: source filters are refused by name on a QC-Link older than 2.24', async () => {
+        const { client, writes } = fakeWriteClient(reads([1], rows(2)), { [PUT]: ok({}) }, '2.20.0');
+        expect(refusalOf(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { sourceIdPrefix: 'TC-X' } })).text).toContain('2.24');
+        expect(writes).toEqual([]);
+    });
+
+    it('[150 FR-2] an empty select is refused at the boundary', () => {
+        expect(updateTestCycleCases.schema.safeParse({ projectId: 'p1', cycleId: 'c', select: {} }).success).toBe(false);
+    });
+
+    it('[150 FR-2] AC-2.6 a selection that cannot be read to the end is refused with nothing written', async () => {
+        const { client, writes } = fakeWriteClient(reads([1], rows(100), 5000), { [PUT]: ok({}) });
+        const text = refusalOf(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { label: 'smoke' } })).text;
+        expect(text).toContain('read to the end');
+        expect(writes).toEqual([]);
+    });
+
+    it('[150 NFR-2] the cycle closing between preview and confirm is a refusal from QC-Link, never a silent success', async () => {
+        const first = fakeWriteClient(reads([1], rows(3)), { [PUT]: ok({}) });
+        const preview = parse<{ selectionFingerprint: string }>(await updateTestCycleCases.run(first.client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' } }));
+        const { client } = fakeWriteClient(reads([1], rows(3)), { [PUT]: { ok: false, failure: { kind: 'conflict', message: 'The cycle is closed.' } } });
+        expect(
+            refusalOf(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' }, confirmAddCount: 2, selectionFingerprint: preview.selectionFingerprint })).text
+        ).toContain('closed');
+    });
+});
