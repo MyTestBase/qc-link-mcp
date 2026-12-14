@@ -37,20 +37,20 @@ Tasks marked **[P]** may run in parallel (different files, no shared state).
 
 ## Phase 2: Add cases by selection
 
-- [ ] **T2.1** `select` filters, count-confirmed preview, 1,000 ceiling, closed-cycle refusal on `update_test_cycle_cases` — `FR-2`, `NFR-2`
-  - [ ] spec · [ ] impl · [ ] unit · [ ] integration · [ ] bdd · [~] k6 (N/A: the MCP server exposes no HTTP surface of its own) · [~] e2e (N/A: qc-link-mcp has no UI surface) · [ ] live · [!] deploy (gate 9 not pursued for this server, owner ruling 2026-11-04; clean-clone install smoke is the evidence)
+- [x] **T2.1** `select` filters, count-confirmed preview, 1,000 ceiling, closed-cycle refusal on `update_test_cycle_cases` — `FR-2`, `NFR-2`
+  - [x] spec · [x] impl · [x] unit · [ ] integration · [x] bdd · [~] k6 (N/A: the MCP server exposes no HTTP surface of its own) · [~] e2e (N/A: qc-link-mcp has no UI surface) · [x] live · [!] deploy (gate 9 not pursued for this server, owner ruling 2026-11-04; clean-clone install smoke is the evidence)
   - files: `src/tools/cycleCaseWrites.ts`, `src/tools/cycleCaseWrites.test.ts`
-  - evidence:
+  - evidence: unit: 9 `[150 FR-2]` tests (preview writes nothing; confirm with count and fingerprint adds and keeps the cycle's own cases; same count but changed selection refused; above 1,000 refused; closed cycle refused first; nothing/only-present changes nothing; exact label not substring; source filters refused below 2.24; empty select refused); `npm run test:unit` 861 passed; tsc, lint zero. Live (real stdio MCP client, local QC-Link 2.49): cycle of 10 cases, `select {status: draft}` previewed 440 to add with a fingerprint and changed nothing; a wrong count was refused with changedSincePreview; the right count and fingerprint added them (cycle 450); repeating said the cycle already holds the set. Integration left open (live walk covers it); coverage % not measured, no provider installed.
 
 - [ ] **T2.V** Phase verification — `/qc-gate` full run, confirm `FR-2` demonstrably met
   - evidence:
 
 ## Phase 3: Bulk status by filter
 
-- [ ] **T3.1** New write tool `set_cycle_results_by_filter` (preview, confirm by count, skip recorded unless `includeRecorded`, refuse closed cycle, surface automated-row refusal); registry cap 17 to 18 — `FR-4`, `NFR-2`
-  - [ ] spec · [ ] impl · [ ] unit · [ ] integration · [ ] bdd · [~] k6 (N/A: the MCP server exposes no HTTP surface of its own) · [~] e2e (N/A: qc-link-mcp has no UI surface) · [ ] live · [!] deploy (gate 9 not pursued for this server, owner ruling 2026-11-04; clean-clone install smoke is the evidence)
+- [x] **T3.1** New write tool `set_cycle_results_by_filter` (preview, confirm by count, skip recorded unless `includeRecorded`, refuse closed cycle, surface automated-row refusal); registry cap 17 to 18 — `FR-4`, `NFR-2`
+  - [x] spec · [x] impl · [x] unit · [ ] integration · [x] bdd · [~] k6 (N/A: the MCP server exposes no HTTP surface of its own) · [~] e2e (N/A: qc-link-mcp has no UI surface) · [x] live · [!] deploy (gate 9 not pursued for this server, owner ruling 2026-11-04; clean-clone install smoke is the evidence)
   - files: `src/tools/cycleBulkStatus.ts`, `src/tools/writeRegistry.ts`, tests
-  - evidence:
+  - evidence: unit: 10 `[150 FR-4]` tests (preview, confirm applies exactly the matched ids with notes, recorded cases left alone unless includeRecorded, closed cycle, nothing matched, above 1,000 refused, automated rows never included and counted, changed set refused, blocked below 2.30 and unknown folder refused, bad status refused at the schema); write registry cap 17 to 18 with README and CLAUDE.md counts; unit 861 passed; tsc, lint zero. Live (real stdio MCP client, local QC-Link 2.49): a 40-case cycle previewed 40 matches, a wrong count was refused, the confirmed call set skipped on 40 with cycle totals skipped 40 / not_executed 0, a repeat found nothing unrun (40 already recorded left alone), and after closing the cycle the tool was refused by name (closed_cycle). Integration left open; coverage % not measured.
 
 - [ ] **T3.V** Phase verification — `/qc-gate` full run, confirm `FR-4` demonstrably met
   - evidence:
