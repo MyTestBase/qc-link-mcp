@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { describeFeature } from '../client/version.js';
 import { toCycleSummary, unwrap, unwrapCollection } from '../mappers/entities.js';
+import { isResolved, resolveCaseKeys } from './cycleCaseWrites.js';
 import { unsupported } from './helpers.js';
 import { defineWriteTool, invalidArguments, refusal } from './types.js';
 
@@ -8,7 +9,6 @@ import { defineWriteTool, invalidArguments, refusal } from './types.js';
 export const CONFIRM_ABOVE = 50;
 /** More than this in one folder is refused: a cycle that size is a decision, not a default. */
 export const FOLDER_SELECTION_CAP = 2000;
-const KEY_LOOKUP_BATCH = 5;
 const DEFAULT_CYCLE_DAYS = 14;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a calendar date such as 2026-11-30.');
@@ -74,26 +74,11 @@ export const createTestCycle = defineWriteTool({
                     `This QC-Link cannot look up test cases by key (${describeFeature('testCaseByKey')}). Pass a folderId instead.`
                 );
             }
-            for (let at = 0; at < keys.length; at += KEY_LOOKUP_BATCH) {
-                const batch = keys.slice(at, at + KEY_LOOKUP_BATCH);
-                const answers = await Promise.all(
-                    batch.map((key) =>
-                        client.get(`/projects/${args.projectId}/test-cases/by-key/${encodeURIComponent(key)}`)
-                    )
-                );
-                for (const [index, answer] of answers.entries()) {
-                    if (answer.ok) {
-                        const ref = toCaseRef(answer.data);
-                        if (ref) cases.set(ref.id, ref);
-                        else notFound.push(batch[index] as string);
-                    } else if (answer.failure.kind === 'not_found') {
-                        notFound.push(batch[index] as string);
-                    } else {
-                        // Anything but "no such case" is a refusal the caller must see; nothing was created.
-                        return refusal(answer.failure);
-                    }
-                }
-            }
+            // Feature 150 FR-1: one request for all the keys on QC-Link 2.50 or newer, one per key before that.
+            const resolved = await resolveCaseKeys(client, args.projectId, keys);
+            if (!isResolved(resolved)) return resolved;
+            for (const [key, id] of resolved.ids) cases.set(id, { id, key, status: undefined });
+            notFound.push(...resolved.notFound);
         }
 
         if (args.folderId !== undefined) {

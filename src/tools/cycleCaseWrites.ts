@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { malformedResponse } from '../client/errors.js';
 import { describeFeature } from '../client/version.js';
 import type { QcLinkWriteClient } from '../client/QcLinkWriteClient.js';
 import { toCycleSummary, unwrap, unwrapCollection } from '../mappers/entities.js';
@@ -12,8 +13,10 @@ import { defineWriteTool, invalidArguments, refusal, type ToolRefusal } from './
  * removing cases of an open cycle.
  */
 
-/** More than this many keys in one call is refused at the boundary (AC-7.7). */
+/** On a QC-Link without the batch lookup, more than this many keys in one list is refused (AC-7.7, 150 AC-1.3). */
 export const MAX_KEYS_PER_CALL = 100;
+/** Feature 150 FR-1 (AC-1.4): the most keys one call carries when QC-Link resolves many keys in one request. */
+export const MAX_KEYS_WITH_BATCH_LOOKUP = 200;
 const KEY_LOOKUP_BATCH = 5;
 
 export interface ResolvedKeys {
@@ -31,6 +34,23 @@ export const resolveCaseKeys = async (
     projectId: string,
     keys: readonly string[]
 ): Promise<ResolvedKeys | ToolRefusal> => {
+    // Feature 150 FR-1: one request for all the keys when QC-Link has the lookup (contract 2.50); otherwise one per key.
+    if (keys.length > 0 && client.supports('testCaseKeysBatch')) {
+        const batchIds = new Map<string, string>();
+        for (let at = 0; at < keys.length; at += MAX_KEYS_WITH_BATCH_LOOKUP) {
+            const answer = await client.post(`/projects/${projectId}/test-cases/by-keys`, { keys: keys.slice(at, at + MAX_KEYS_WITH_BATCH_LOOKUP) });
+            if (!answer.ok) return refusal(answer.failure);
+            const body = (unwrap<unknown>(answer.data) ?? {}) as Record<string, unknown>;
+            // A 200 without the two lists is a protocol fault, never "nothing was found" (hard rule 5).
+            if (!Array.isArray(body.found) || !Array.isArray(body.notFound)) return refusal(malformedResponse('a list of found and not-found case keys'));
+            for (const entry of body.found) {
+                const row = (entry ?? {}) as Record<string, unknown>;
+                if (typeof row.key === 'string' && typeof row.id === 'string') batchIds.set(row.key, row.id);
+            }
+        }
+        const batchMissing = keys.filter((key) => !batchIds.has(key));
+        return { ids: batchIds, notFound: batchMissing };
+    }
     if (keys.length > 0 && !client.supports('testCaseByKey')) {
         return unsupported(`This QC-Link cannot look up test cases by key (${describeFeature('testCaseByKey')}).`);
     }
@@ -131,7 +151,7 @@ const selectCases = async (
 
 const fingerprintOf = (ids: readonly string[]): string => createHash('sha256').update([...ids].sort().join(',')).digest('hex').slice(0, 12);
 
-const keyList = z.array(z.string().trim().min(1).max(100)).max(MAX_KEYS_PER_CALL);
+const keyList = z.array(z.string().trim().min(1).max(100)).max(MAX_KEYS_WITH_BATCH_LOOKUP);
 
 export const updateTestCycleCases = defineWriteTool({
     name: 'update_test_cycle_cases',
@@ -140,8 +160,8 @@ export const updateTestCycleCases = defineWriteTool({
     schema: z.object({
         projectId: z.string().min(1),
         cycleId: z.string().min(1),
-        addTestCaseKeys: keyList.optional().describe('Case keys to add to the cycle, up to 100.'),
-        dropTestCaseKeys: keyList.optional().describe('Case keys to take out of the cycle, up to 100. Cases that have a result cannot be dropped.'),
+        addTestCaseKeys: keyList.optional().describe('Case keys to add to the cycle, up to 100 (up to 200 on QC-Link 2.50 or newer).'),
+        dropTestCaseKeys: keyList.optional().describe('Case keys to take out of the cycle, up to 100 (up to 200 on QC-Link 2.50 or newer). Cases that have a result cannot be dropped.'),
         select: selection
             .optional()
             .describe('Add every live case matching these filters (folder, label, source id, status, priority, title text), up to 1,000. Previewed first: repeat the call with confirmAddCount and selectionFingerprint from the preview.'),
@@ -157,6 +177,18 @@ export const updateTestCycleCases = defineWriteTool({
     run: async (client, args) => {
         const add = [...new Set(args.addTestCaseKeys ?? [])];
         const remove = [...new Set(args.dropTestCaseKeys ?? [])];
+        // Without the batch lookup each list keeps its earlier limit of 100, counted as given (150 AC-1.3); with it,
+        // one call carries at most 200 keys in all (150 AC-1.4).
+        const batchLookup = client.supports('testCaseKeysBatch');
+        const given = Math.max(args.addTestCaseKeys?.length ?? 0, args.dropTestCaseKeys?.length ?? 0);
+        if (!batchLookup && given > MAX_KEYS_PER_CALL) {
+            return invalidArguments(
+                `More than ${MAX_KEYS_PER_CALL} keys in one list is more than this QC-Link can look up (${describeFeature('testCaseKeysBatch')} lifts it to ${MAX_KEYS_WITH_BATCH_LOOKUP}). Nothing was sent.`
+            );
+        }
+        if (batchLookup && add.length + remove.length > MAX_KEYS_WITH_BATCH_LOOKUP) {
+            return invalidArguments(`More than ${MAX_KEYS_WITH_BATCH_LOOKUP} keys in one call. Split it into calls of ${MAX_KEYS_WITH_BATCH_LOOKUP} or fewer. Nothing was sent.`);
+        }
         if (add.length === 0 && remove.length === 0 && args.select === undefined) {
             return invalidArguments('Give addTestCaseKeys, dropTestCaseKeys, select, or a combination: there is nothing to change.');
         }
