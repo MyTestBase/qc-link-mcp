@@ -21,17 +21,12 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-
-      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships with npm 10.
-      - run: npm install -g npm@latest
-
-      - run: npm ci
 
       # The release tag and package.json must agree, or the published version is not the tagged one.
       - name: Check the tag matches package.json
@@ -42,6 +37,11 @@ jobs:
             echo "::error::release tag v$tag does not match package.json version $version"
             exit 1
           fi
+
+      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships with npm 10. Pinned so a release does not run whatever npm is newest that day.
+      - run: npm install -g npm@11.21.3
+
+      - run: npm ci
 
       # prepublishOnly runs build, lint and the unit suite before anything is uploaded.
       # The trusted publisher grants npm publish, stage publish and dist-tag. A staged publish (npm stage publish)

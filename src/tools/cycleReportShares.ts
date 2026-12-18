@@ -85,7 +85,9 @@ export const createCycleReportShare = defineWriteTool({
                 unknown
                     ? {
                           kind: created.failure.kind,
-                          message: `${created.failure.message} A public link may have been created: check with list_cycle_report_shares before asking again, because each call makes a new link.`,
+                          // QC-Link's own 5xx sentence says "try again later", which contradicts the advice below, so that one sentence is
+                          // removed; its status, detail and every other message (the address to check) are kept.
+                          message: `${created.failure.message.replace(' This is not a result about your data — try again later.', '')} A public link may have been created: check with list_cycle_report_shares before asking again, because each call makes a new link. Do not repeat this call until you have checked.`,
                       }
                     : created.failure
             );

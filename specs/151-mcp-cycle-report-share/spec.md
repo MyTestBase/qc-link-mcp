@@ -1,7 +1,7 @@
 ---
 feature: "151"
 slug: mcp-cycle-report-share
-version: 0.1.3
+version: 0.1.4
 status: Approved            # Draft → Review → Approved → Implemented → Deprecated
 brd_sources: [BRD-INTEG-2, BRD-REPORT-1]
 repo_role: mcp
@@ -159,9 +159,9 @@ description read at startup (for the web address). Both routes are new in API co
 
 | Requirement | Task(s) | Test file(s) | Gate coverage |
 |---|---|---|---|
-| FR-1 | T1.1, T1.2 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-1 to FC-SHARE-12, FC-SHARE-35, FC-SHARE-40 | unit, live |
+| FR-1 | T1.1, T1.2 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-1 to FC-SHARE-12, FC-SHARE-35, FC-SHARE-40 | unit, integration, live |
 | FR-2 | T1.1 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-13 to FC-SHARE-24, FC-SHARE-36, FC-SHARE-38, FC-SHARE-39, FC-SHARE-42 | unit, live |
-| FR-3 | T1.3 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-19, FC-SHARE-25 to FC-SHARE-31, FC-SHARE-35, FC-SHARE-41 | unit, live |
+| FR-3 | T1.3 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-19, FC-SHARE-25 to FC-SHARE-31, FC-SHARE-35, FC-SHARE-41 | unit, integration, live |
 | NFR-1 | T1.1, T1.3 | same; FC-SHARE-12, FC-SHARE-29, FC-SHARE-32, FC-SHARE-33, FC-SHARE-37 | unit |
 | NFR-2 | T1.1, T1.3 | same; FC-SHARE-11, FC-SHARE-16, FC-SHARE-34, FC-SHARE-38 | unit |
 
@@ -180,3 +180,4 @@ description read at startup (for the web address). Both routes are new in API co
 | 0.1.1 | 2026-12-18 | FR-3, §2 | non-goal reworded (read token not offered create; list offered); AC-3.5 says offered is not allowed; sibling links fixed; NFR-1 verification narrowed to what is tested | sdet-reviewer findings M1, B1 |
 | 0.1.2 | 2026-12-18 | — | functional case suite added (`specs/functional/cycle-report-share/`) and traced in section 11 | owner asked for functional cases after the feature merged |
 | 0.1.3 | 2026-12-18 | FR-2 | AC-2.6 added: an unknown create outcome says a link may exist | sdet-reviewer M5 on the functional suite: a 5xx or dropped connection on a non-idempotent create risks a duplicate public link |
+| 0.1.4 | 2026-12-18 | §11 | `integration` restored to the FR-1 and FR-3 rows: the gate is open (no integration suite exists), not dropped; AC-2.6 refusal wording now replaces QC-Link's 5xx "try again later" text; the connection and unreadable-answer messages are kept, with the advice appended | sdet-reviewer on release 0.4.0 (minor 1 and 3) |

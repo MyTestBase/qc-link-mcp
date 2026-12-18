@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createCycleReportShare, listCycleReportShares } from './cycleReportShares.js';
 import { fakeWriteClient } from '../../tests/support/fakeWriteClient.js';
 import { fakeClient, ok, refused, parse, refusalOf } from '../../tests/support/fakeClient.js';
-import { classifyFailure } from '../client/errors.js';
+import { classifyFailure, unavailable, malformedResponse } from '../client/errors.js';
 
 /** Feature 151 — against the shapes backend 151 sends: `{success, data:{share, token}}` on create, `{data:{sharingEnabled, shares}}` on list. */
 const PATH = '/projects/p1/test-cycles/cy-1/report-shares';
@@ -291,13 +291,20 @@ describe('review fixes: functional cases FC-SHARE-9, 11, 15, 16, 22, 25, 38 to 4
     });
 
     it('[FC-SHARE-38] AC-2.6: a 5xx, an unreachable QC-Link and an unreadable answer each say a link may exist; a refusal does not', async () => {
-        const failure = (kind: 'server_error' | 'unavailable' | 'malformed_response' | 'refused'): ReturnType<typeof refused> => ({ ok: false, failure: { kind, message: 'x' } }) as never;
+        const failure = (kind: 'server_error' | 'unavailable' | 'malformed_response' | 'refused'): ReturnType<typeof refused> =>
+            ({ ok: false, failure: kind === 'server_error' ? classifyFailure(500) : kind === 'unavailable' ? unavailable('http://qc.local/api/v1', 'reset') : kind === 'malformed_response' ? malformedResponse('JSON') : classifyFailure(403) }) as never;
         for (const kind of ['server_error', 'unavailable', 'malformed_response'] as const) {
             const { client, writes } = fakeWriteClient({}, { [POST]: failure(kind) }, '2.51');
             const refusal = refusalOf(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' }));
             expect(refusal.text, kind).toContain('list_cycle_report_shares');
+            expect(refusal.text, kind).not.toContain('try again later');
+            expect(refusal.text, kind).not.toContain(TOKEN);
             expect(writes, kind).toHaveLength(1);
         }
+        const detailed = fakeWriteClient({}, { [POST]: ({ ok: false, failure: classifyFailure(502, 'upstream boom') }) as never }, '2.51');
+        const kept = refusalOf(await createCycleReportShare.run(detailed.client, { projectId: 'p1', cycleId: 'cy-1' }));
+        expect(kept.text).toContain('upstream boom');
+        expect(kept.text).toContain('server error');
         const { client } = fakeWriteClient({}, { [POST]: failure('refused') }, '2.51');
         expect(refusalOf(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' })).text).not.toContain('may have been created');
     });
