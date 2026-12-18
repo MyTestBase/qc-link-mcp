@@ -141,3 +141,20 @@ describe('FR-2: create_test_cycle', () => {
         expect(createTestCycle.schema.safeParse({ projectId: 'p1', name: 'x', startDate: 'tomorrow' }).success).toBe(false);
     });
 });
+
+describe('[150 FR-1] create_test_cycle resolves keys in one request on QC-Link 2.50', () => {
+    it('[150 FR-1] AC-1.1 three keys use the by-keys lookup and no per-key request, an unknown key is reported', async () => {
+        const BYKEYS = 'POST /projects/p1/test-cases/by-keys';
+        const { client, writes } = fakeWriteClient(
+            {},
+            {
+                [BYKEYS]: ok({ found: [{ key: 'ECOM-1', id: 'id-1' }, { key: 'ECOM-2', id: 'id-2' }], notFound: ['ECOM-9'] }),
+                [CREATE]: ok(cycleRow),
+            },
+            '2.50.0'
+        );
+        const r = parse<Created>(await createTestCycle.run(client, { projectId: 'p1', name: 'Smoke', testCaseKeys: ['ECOM-1', 'ECOM-2', 'ECOM-9'] }));
+        expect(r.notFound).toEqual(['ECOM-9']);
+        expect(writes.filter((w) => w.path === '/projects/p1/test-cases/by-keys')).toHaveLength(1);
+    });
+});

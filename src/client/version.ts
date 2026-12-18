@@ -117,12 +117,14 @@ export const CONTRACT_FEATURES = {
     milestoneTesting: '2.42',
     /** Server-side filter and sort on the issue and requirement lists - feature 144 (2.47). */
     listServerFilters: '2.47',
+    /** `POST /projects/:pid/test-cases/by-keys`: many case keys resolved in one request - feature 150 (backend contract 2.50). */
+    testCaseKeysBatch: '2.50',
 } as const;
 
 export type ContractFeature = keyof typeof CONTRACT_FEATURES;
 
 /** The newest contract minor any feature here depends on; what this client was built and tested against. */
-export const NEWEST_USED_CONTRACT = '2.47';
+export const NEWEST_USED_CONTRACT = '2.50';
 
 /**
  * Whether a QC-Link reporting `serverVersion` honours `feature`.
@@ -166,6 +168,7 @@ const FEATURE_LABELS: Record<ContractFeature, string> = {
     caseSyncFieldDiff: 'old and new values in a sync preview',
     automationCaseIdShapes: 'automation case ids with a two-to-four-digit number or a letter suffix (such as MC-AT-07)',
     caseSourceIdMissingFilter: 'reading only the cases that have no source ID before a sync (hasSourceId)',
+    testCaseKeysBatch: 'looking up many test cases by key in one request',
     resultBlocked: 'recording a result as blocked',
     executionHistory: 'reading the history of a case\'s attempts',
     testPlans: 'test plans',
@@ -202,6 +205,8 @@ const FALLS_BACK: readonly ContractFeature[] = [
     'planRollup',
     'milestoneTesting',
     'listServerFilters',
+    // Feature 150: used only when present; older QC-Link keeps the per-key lookup, so it is not listed as unavailable at startup.
+    'testCaseKeysBatch',
 ];
 
 export const describeFeature = (feature: ContractFeature): string =>
