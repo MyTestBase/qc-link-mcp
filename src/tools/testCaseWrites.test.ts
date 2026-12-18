@@ -385,7 +385,9 @@ describe('FR-5: shared step references in create_test_case', () => {
         const both = createTestCase.schema.safeParse({ ...base, steps: [{ action: 'a' }, { action: 'x', sharedStep: 'Log out' }] });
         expect(both.success).toBe(false);
         expect(!both.success && both.error.issues.map((i) => i.message).join(' ')).toContain('steps[1]: give either action (an inline step) or sharedStep (a shared step group), not both');
-        expect(createTestCase.schema.safeParse({ ...base, steps: [{ testData: 'only' }] }).success).toBe(false);
+        const neither = createTestCase.schema.safeParse({ ...base, steps: [{ action: 'a' }, { testData: 'only' }] });
+        expect(neither.success).toBe(false);
+        expect(!neither.success && neither.error.issues.map((i) => i.message).join(' ')).toContain('steps[1]: give either action (an inline step) or sharedStep (a shared step group)');
         expect(createTestCase.schema.safeParse({ ...base, steps: [{ sharedStep: 'Log out', extra: 1 }] }).success).toBe(false);
         expect(createTestCase.schema.safeParse({ ...base, steps: [{ sharedStep: 'Log out' }, { action: 'a' }] }).success).toBe(true);
     });

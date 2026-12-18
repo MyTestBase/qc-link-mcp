@@ -28,7 +28,7 @@ export const qcLinkRead = defineTool({
             .min(1)
             .describe('A QC-Link path relative to the API root, such as /projects/<id>/milestones.'),
         query: z
-            .record(z.string())
+            .record(z.string(), z.string())
             .optional()
             .describe('Optional query parameters as name/value pairs.'),
     }),

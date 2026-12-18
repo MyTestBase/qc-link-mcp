@@ -28,22 +28,31 @@ const stepSchema = z.object({
  * (`sharedStep`, a group's exact name or id) — feature 135 FR-5. Strict, so an invented key is refused, and the
  * two shapes are told apart here so the refusal names the step before any request is made (AC-5.3).
  */
-const stepOrReference = z
+const stepObject = z
     .object({
         action: z.string().trim().min(1).max(2000).optional(),
         expectedResult: z.string().max(2000).optional(),
         testData: z.string().max(2000).optional(),
         sharedStep: z.string().trim().min(1).max(255).optional(),
     })
-    .strict()
-    .superRefine((step, ctx) => {
-        const at = `steps[${String(ctx.path[ctx.path.length - 1] ?? '?')}]`;
-        const inline = step.action !== undefined || step.testData !== undefined || step.expectedResult !== undefined;
-        if (step.sharedStep !== undefined && inline) {
-            ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${at}: give either action (an inline step) or sharedStep (a shared step group), not both` });
-        } else if (step.sharedStep === undefined && step.action === undefined) {
-            ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${at}: give either action (an inline step) or sharedStep (a shared step group)` });
-        }
+    .strict();
+
+/**
+ * Checked on the array, not on each step: zod 4 gives a refinement no `path`, and the issue must name the step ("steps[1]").
+ */
+const stepsOrReferences = z
+    .array(stepObject)
+    .max(200)
+    .superRefine((steps, ctx) => {
+        steps.forEach((step, index) => {
+            const at = `steps[${index}]`;
+            const inline = step.action !== undefined || step.testData !== undefined || step.expectedResult !== undefined;
+            if (step.sharedStep !== undefined && inline) {
+                ctx.addIssue({ code: 'custom', path: [index], message: `${at}: give either action (an inline step) or sharedStep (a shared step group), not both` });
+            } else if (step.sharedStep === undefined && step.action === undefined) {
+                ctx.addIssue({ code: 'custom', path: [index], message: `${at}: give either action (an inline step) or sharedStep (a shared step group)` });
+            }
+        });
     });
 
 const AUTOMATION_LINKS_SENTENCE =
@@ -76,9 +85,7 @@ export const fields = {
 /** Steps that may be references: `create_test_case`, `update_test_case` and (contract 2.25 or newer) `sync_test_cases`. */
 export const caseFields = {
     ...fields,
-    steps: z
-        .array(stepOrReference)
-        .max(200)
+    steps: stepsOrReferences
         .optional()
         .describe('In order. Each step is an action and what is expected, or {sharedStep: "<group name or id>"}.'),
 };
