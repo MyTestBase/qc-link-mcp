@@ -301,6 +301,10 @@ describe('review fixes: functional cases FC-SHARE-9, 11, 15, 16, 22, 25, 38 to 4
             expect(refusal.text, kind).not.toContain(TOKEN);
             expect(writes, kind).toHaveLength(1);
         }
+        const detailed = fakeWriteClient({}, { [POST]: ({ ok: false, failure: classifyFailure(502, 'upstream boom') }) as never }, '2.51');
+        const kept = refusalOf(await createCycleReportShare.run(detailed.client, { projectId: 'p1', cycleId: 'cy-1' }));
+        expect(kept.text).toContain('upstream boom');
+        expect(kept.text).toContain('server error');
         const { client } = fakeWriteClient({}, { [POST]: failure('refused') }, '2.51');
         expect(refusalOf(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' })).text).not.toContain('may have been created');
     });
