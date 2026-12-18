@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { updateTestCycleCases, MAX_KEYS_PER_CALL } from './cycleCaseWrites.js';
+import { updateTestCycleCases, resolveCaseKeys, MAX_KEYS_PER_CALL } from './cycleCaseWrites.js';
 import { fakeWriteClient } from '../../tests/support/fakeWriteClient.js';
 import { ok, refused, parse, refusalOf } from '../../tests/support/fakeClient.js';
 
@@ -166,9 +166,12 @@ describe('FR-7: update_test_cycle_cases', () => {
         expect(refusalOf(await updateTestCycleCases.run(none.client, { projectId: 'p1', cycleId: 'cy-1' })).text).toContain('nothing to change');
     });
 
-    it('[FR-7] AC-7.7: more than 100 keys in one list is refused at the boundary', () => {
+    it('[FR-7] AC-7.7 / [150 FR-1] AC-1.3: more than 100 keys in one list is refused on a QC-Link without the batch lookup, before anything is sent', async () => {
         const keys = Array.from({ length: MAX_KEYS_PER_CALL + 1 }, (_, i) => `K-${i}`);
-        expect(updateTestCycleCases.schema.safeParse({ projectId: 'p', cycleId: 'c', addTestCaseKeys: keys }).success).toBe(false);
+        const { client, writes, reads } = fakeWriteClient({}, {});
+        expect(refusalOf(await updateTestCycleCases.run(client, { projectId: 'p', cycleId: 'c', addTestCaseKeys: keys })).text).toContain('2.50');
+        expect(writes).toEqual([]);
+        expect(reads).toEqual([]);
         expect(updateTestCycleCases.schema.safeParse({ projectId: 'p', cycleId: 'c', dropTestCaseKeys: keys.slice(0, 100) }).success).toBe(true);
     });
 
@@ -288,5 +291,72 @@ describe('[150 FR-2] add cases to an open cycle by selection', () => {
         expect(
             refusalOf(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', select: { folderId: 'f1' }, confirmAddCount: 2, selectionFingerprint: preview.selectionFingerprint })).text
         ).toContain('closed');
+    });
+});
+
+describe('[150 FR-1] many case keys resolved in one request', () => {
+    const NEW = '2.50.0';
+    const BYKEYS = 'POST /projects/p1/test-cases/by-keys';
+    const found = (...ns: number[]): ReturnType<typeof ok> => ok({ found: ns.map((n) => ({ key: `K-${n}`, id: `id-${n}` })), notFound: [] });
+
+    it('[150 FR-1] AC-1.1 on QC-Link 2.50 the keys go in one lookup request, with no per-key requests, and unknown keys are reported', async () => {
+        const reads = { [CYCLE]: ok(cycleRow()), [EXECUTIONS]: ok([exec(1)]) };
+        const { client, writes, reads: seen } = fakeWriteClient(reads, { [BYKEYS]: found(2, 3), [PUT]: ok({}) }, NEW);
+        const view = parse<Changed>(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', addTestCaseKeys: ['K-2', 'K-3', 'K-99'] }));
+        expect(writes.filter((w) => w.path.endsWith('/by-keys'))).toHaveLength(1);
+        expect(seen.some((r) => r.path.includes('/by-key/'))).toBe(false);
+        expect(view.added).toEqual(['K-2', 'K-3']);
+        expect(view.notFound).toEqual(['K-99']);
+    });
+
+    it('[150 FR-1] a key the server returns that was not asked for is ignored, never added to a cycle', async () => {
+        const { client } = fakeWriteClient({}, { [BYKEYS]: ok({ found: [{ key: 'K-2', id: 'id-2' }, { key: 'K-77', id: 'id-77' }], notFound: [] }) }, NEW);
+        const resolved = await resolveCaseKeys(client, 'p1', ['K-2']);
+        expect(resolved).toEqual({ ids: new Map([['K-2', 'id-2']]), notFound: [] });
+    });
+
+    it('[150 FR-1] AC-1.2 on an older QC-Link the per-key path is used and the batch route is never called', async () => {
+        const { client, writes } = fakeWriteClient(cycleOf(1), { [PUT]: ok({}) });
+        await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', addTestCaseKeys: ['K-2'] });
+        expect(writes.some((w) => w.path.endsWith('/by-keys'))).toBe(false);
+    });
+
+    it('[150 FR-1] AC-1.4 up to 200 keys per list are accepted on 2.50, and 201 is refused at the boundary', () => {
+        const keys = Array.from({ length: 201 }, (_, i) => `K-${i}`);
+        expect(updateTestCycleCases.schema.safeParse({ projectId: 'p', cycleId: 'c', addTestCaseKeys: keys.slice(0, 200) }).success).toBe(true);
+        expect(updateTestCycleCases.schema.safeParse({ projectId: 'p', cycleId: 'c', addTestCaseKeys: keys }).success).toBe(false);
+    });
+
+    it('[150 FR-1] AC-1.4 more than 200 keys in one call is refused before anything is sent', async () => {
+        const add = Array.from({ length: 150 }, (_, i) => `K-${i + 1}`);
+        const drop = Array.from({ length: 150 }, (_, i) => `K-${i + 151}`);
+        const { client, writes, reads } = fakeWriteClient({}, {}, NEW);
+        const r = await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', addTestCaseKeys: add, dropTestCaseKeys: drop });
+        expect(refusalOf(r).text).toMatch(/200 keys in one call/);
+        expect(writes).toEqual([]);
+        expect(reads).toEqual([]);
+    });
+
+    it('[150 FR-1] AC-1.1 a 200 answer without the two lists is refused as an unreadable answer, never read as "nothing found"', async () => {
+        const reads = { [CYCLE]: ok(cycleRow()), [EXECUTIONS]: ok([]) };
+        const { client, writes } = fakeWriteClient(reads, { [BYKEYS]: ok({ unexpected: true }), [PUT]: ok({}) }, NEW);
+        const r = await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', addTestCaseKeys: ['K-1'] });
+        expect(refusalOf(r).text).toMatch(/could not be read/);
+        expect(writes.some((w) => w.path.startsWith('PUT'))).toBe(false);
+    });
+
+    it('[150 FR-1] AC-1.3 on an older QC-Link 101 keys given (one a duplicate) are still refused', async () => {
+        const keys = [...Array.from({ length: 100 }, (_, i) => `K-${i + 1}`), 'K-1'];
+        const { client, writes } = fakeWriteClient({}, {}, '2.49.0');
+        const r = await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', addTestCaseKeys: keys });
+        expect(refusalOf(r).text).toMatch(/2\.50/);
+        expect(writes).toEqual([]);
+    });
+
+    it('[150 FR-1] negative: a refusal of the lookup itself (403, 404) reaches the caller and nothing is changed', async () => {
+        const reads = { [CYCLE]: ok(cycleRow()), [EXECUTIONS]: ok([exec(1)]) };
+        const { client, writes } = fakeWriteClient(reads, { [BYKEYS]: refused(404), [PUT]: ok({}) }, NEW);
+        expect(refusalOf(await updateTestCycleCases.run(client, { projectId: 'p1', cycleId: 'cy-1', addTestCaseKeys: ['K-2'] })).text).toContain('not_found');
+        expect(writes.some((w) => w.method === 'PUT')).toBe(false);
     });
 });
