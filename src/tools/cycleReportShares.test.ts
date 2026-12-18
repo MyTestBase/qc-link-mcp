@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createCycleReportShare, listCycleReportShares } from './cycleReportShares.js';
 import { fakeWriteClient } from '../../tests/support/fakeWriteClient.js';
 import { fakeClient, ok, refused, parse, refusalOf } from '../../tests/support/fakeClient.js';
@@ -201,5 +201,59 @@ describe('FR-3: list_cycle_report_shares', () => {
         const now = fakeClient({ [PATH]: listed(true) }, '2.51');
         await listCycleReportShares.run(now.client, { projectId: 'p1', cycleId: 'cy-1' });
         expect(now.calls).toHaveLength(1);
+    });
+});
+
+describe('registries and the real client (review fixes)', () => {
+    it('[FR-3] AC-3.5: the list tool is a read tool and the create tool is write-only', async () => {
+        const { TOOL_REGISTRY } = await import('./registry.js');
+        const { WRITE_TOOL_REGISTRY } = await import('./writeRegistry.js');
+        expect(TOOL_REGISTRY.map((t) => t.name)).toContain('list_cycle_report_shares');
+        expect(TOOL_REGISTRY.map((t) => t.name)).not.toContain('create_cycle_report_share');
+        expect(WRITE_TOOL_REGISTRY.map((t) => t.name)).toContain('create_cycle_report_share');
+    });
+
+    it('[FR-2] AC-2.4 / AC-2.5: the ids are encoded into the path so a stray character cannot change the route', async () => {
+        const { client, writes } = fakeWriteClient({}, { 'POST /projects/p%231/test-cycles/c%3Fx/report-shares': created() }, '2.51');
+        withWeb(client);
+        await createCycleReportShare.run(client, { projectId: 'p#1', cycleId: 'c?x' });
+        expect(writes[0]?.path).toBe('/projects/p%231/test-cycles/c%3Fx/report-shares');
+    });
+
+    it('[FR-2] AC-2.1 / AC-2.2 / AC-2.4 / AC-2.5 / NFR-2: through the real write client, the codes are worded and a 429 is sent once', async () => {
+        const { QcLinkWriteClient } = await import('../client/QcLinkWriteClient.js');
+        const json = (status: number, body: unknown, headers: Record<string, string> = {}): Response =>
+            new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
+        const build = (response: Response): { client: InstanceType<typeof QcLinkWriteClient>; fetcher: ReturnType<typeof vi.fn> } => {
+            const fetcher = vi.fn().mockResolvedValue(response);
+            vi.stubGlobal('fetch', fetcher);
+            const client = new QcLinkWriteClient({ apiUrl: 'http://qc.local/api/v1', token: 'qclp_secret_value' }, '2.51', {
+                facts: { permission: 'read_write' },
+                sleep: vi.fn().mockResolvedValue(undefined),
+            });
+            return { client, fetcher };
+        };
+        const args = { projectId: 'p1', cycleId: 'cy-1' };
+        try {
+            const disabled = refusalOf(await createCycleReportShare.run(build(json(403, { code: 'PUBLIC_REPORTS_DISABLED', message: 'off' })).client, args));
+            expect(disabled.text).toMatch(/Company Admin/);
+
+            const limit = refusalOf(await createCycleReportShare.run(build(json(409, { code: 'SHARE_LIMIT_REACHED', message: 'full' })).client, args));
+            expect(limit.text).toMatch(/20/);
+
+            const tooLow = refusalOf(await createCycleReportShare.run(build(json(403, { code: 'FORBIDDEN', message: 'no' })).client, args));
+            expect(tooLow.reason).toBe('refused');
+
+            const missing = refusalOf(await createCycleReportShare.run(build(json(404, { message: 'none' })).client, args));
+            expect(missing.reason).toBe('not_found');
+
+            const limited = build(json(429, { message: 'slow' }, { 'retry-after': '3600' }));
+            const refusal = refusalOf(await createCycleReportShare.run(limited.client, args));
+            expect(refusal.reason).toBe('rate_limited');
+            expect(limited.fetcher).toHaveBeenCalledTimes(1);
+            expect(refusal.text).not.toContain(TOKEN);
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });

@@ -17,7 +17,8 @@ import { defineTool, defineWriteTool, refusal } from './types.js';
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 const LINK_PATH = '/shared/cycle-report#';
 
-const sharesPath = (projectId: string, cycleId: string): string => `/projects/${projectId}/test-cycles/${cycleId}/report-shares`;
+const sharesPath = (projectId: string, cycleId: string): string =>
+    `/projects/${encodeURIComponent(projectId)}/test-cycles/${encodeURIComponent(cycleId)}/report-shares`;
 
 const record = (value: unknown): Record<string, unknown> => (value && typeof value === 'object' ? (value as Record<string, unknown>) : {});
 const text = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
@@ -119,7 +120,7 @@ export const createCycleReportShare = defineWriteTool({
 export const listCycleReportShares = defineTool({
     name: 'list_cycle_report_shares',
     description:
-        "List the public report links a test cycle has: each link's state (active, expired or revoked), who made it, when it expires, what it shows, how many times it was viewed and the last four characters of its secret. Never returns a link address (QC-Link does not keep it). Use when the user asks which public links a cycle has or whether one was viewed. To make a link use create_cycle_report_share.",
+        "List the public report links a test cycle has: each link's state (active, expired or revoked), who made it, when it expires, what it shows, how many times it was viewed and the last four characters of its secret. Never returns a link address (QC-Link does not keep it). Needs the Tester role on the project. Use when the user asks which public links a cycle has or whether one was viewed. To make a link use create_cycle_report_share.",
     schema: z.object({
         projectId: z.string().min(1),
         cycleId: z.string().min(1).describe('The test cycle whose links to list.'),

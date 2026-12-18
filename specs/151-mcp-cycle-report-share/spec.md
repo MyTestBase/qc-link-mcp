@@ -1,13 +1,13 @@
 ---
 feature: "151"
 slug: mcp-cycle-report-share
-version: 0.1.0
+version: 0.1.1
 status: Approved            # Draft → Review → Approved → Implemented → Deprecated
 brd_sources: [BRD-INTEG-2, BRD-REPORT-1]
 repo_role: mcp
 sibling_repo: qc-link-backend   # backend 151-public-cycle-report (contract 2.51) owns the routes; the frontend owns the public page
-sibling_spec: 151-public-cycle-report
-sibling_issue: null      # innago-property-management/qc-link-mcp#87 is this half's issue
+sibling_spec: ../../../qc-link-backend/specs/151-public-cycle-report/spec.md
+sibling_issue: innago-property-management/qc-link-backend#771   # this half's own issue is innago-property-management/qc-link-mcp#87
 approved_by: vishal.tyagi@taazaa.com
 approved_on: 2026-12-18   # scope (create and list only, no revoke, no opt-in switch) approved in session
 owner: vishal.tyagi@taazaa.com
@@ -39,7 +39,7 @@ feature 151 (`BRD-REPORT-1`).
   assistant explains it when creation is refused but never changes it.
 - **No reading of the public report itself.** Whoever holds the link reads it in a browser.
 - **No new access.** The same QC-Link role (Tester or higher on the project) is needed as in the web
-  app, and a read token is offered neither tool.
+  app, and a read token is not offered the create tool (the list tool is offered to it, but QC-Link still needs the Tester role to answer it).
 
 ## 3. User Scenarios
 
@@ -111,7 +111,7 @@ A user can list a cycle's links with their state, without ever seeing an address
 - AC-3.2 · Given QC-Link reports that sharing is off for the company, then the answer says so and still lists the existing links.
 - AC-3.3 · No answer of either tool contains a token other than the one just created, and nothing contains a stored hash or the snapshot.
 - AC-3.4 · Given QC-Link below contract 2.51, then the call is refused locally, naming 2.51.
-- AC-3.5 · This tool is offered to a read token as well as a read-write one.
+- AC-3.5 · This tool is offered to a read token as well as a read-write one. Being offered it is not being allowed to use it: QC-Link answers a project role below Tester with 403, shown by name.
 
 ## 6. Non-Functional Requirements
 
@@ -120,7 +120,7 @@ A user can list a cycle's links with their state, without ever seeing an address
 
 The token appears only in the answer to the call that created it and in no log line, error text or
 later answer. **Verification**: unit tests assert the token is absent from every refusal and every
-list answer, and from stderr during a create.
+list answer; the server writes no tool argument or result to its log.
 
 ### NFR-2: One request per call
 **Source**: [DERIVED] hard rule 6 (a write is sent once, never retried)
@@ -176,3 +176,4 @@ description read at startup (for the web address). Both routes are new in API co
 | Spec | Date | Req | Change | Why |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-18 | — | initial draft; status Approved with the owner's scope (create and list only) | owner asked for the assistant to create the public link and approved the scope in session |
+| 0.1.1 | 2026-12-18 | FR-3, §2 | non-goal reworded (read token not offered create; list offered); AC-3.5 says offered is not allowed; sibling links fixed; NFR-1 verification narrowed to what is tested | sdet-reviewer findings M1, B1 |

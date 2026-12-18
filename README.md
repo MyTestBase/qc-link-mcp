@@ -152,7 +152,7 @@ turned into an empty answer.
 
 | Your project role | What the assistant can do for you |
 |---|---|
-| **Viewer** | everything the 22 read tools do. Write tools, even with a read-write token, come back as QC-Link's refusal (403) |
+| **Viewer** | everything the read tools do except `list_cycle_report_shares` (Tester). Write tools, even with a read-write token, come back as QC-Link's refusal (403) |
 | **Tester** | all of the above, plus every write tool **except** the two below: cycles (create, change status, duplicate, add/drop cases), results, cases (create, update, move, sync), requirement and issue links, automation links (link, unlink, verify), shared step groups (create, update) |
 | **Project Admin** | everything a Tester can, plus `define_custom_field` and `delete_shared_step` |
 
