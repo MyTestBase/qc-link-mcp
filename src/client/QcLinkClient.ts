@@ -49,6 +49,8 @@ export interface ClientOptions {
     readonly facts?: TokenFacts | undefined;
     /** The token-creation page to name in messages. */
     readonly tokenPage?: string | undefined;
+    /** The QC-Link web app's origin, for printing a link (feature 151). Never requested. */
+    readonly webOrigin?: string | undefined;
     /** Injectable for tests so retries take milliseconds and the exact delay can be asserted. */
     readonly sleep?: ((milliseconds: number) => Promise<void>) | undefined;
     readonly now?: (() => Date) | undefined;
@@ -75,6 +77,8 @@ export class QcLinkClient {
     private readonly serverContract: string | undefined;
     protected readonly knownFacts: TokenFacts;
     protected readonly tokenPage: string | undefined;
+    /** Where the QC-Link web app lives, when QC-Link said (feature 151). Used only to print a link. */
+    readonly webOrigin: string | undefined;
     private readonly sleep: (milliseconds: number) => Promise<void>;
     private readonly now: () => Date;
 
@@ -88,6 +92,7 @@ export class QcLinkClient {
         this.serverContract = contractVersion;
         this.knownFacts = options.facts ?? UNKNOWN_FACTS;
         this.tokenPage = options.tokenPage;
+        this.webOrigin = options.webOrigin;
         this.sleep = options.sleep ?? ((ms): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms)));
         this.now = options.now ?? ((): Date => new Date());
     }

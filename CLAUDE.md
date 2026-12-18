@@ -24,8 +24,8 @@ locked) · zod 3 · vitest 3 · ESLint 9 flat config. **No database driver, and 
 
 The long dated status narrative that used to sit here is archived verbatim in [docs/status-history.md](docs/status-history.md).
 
-- **Tools**: **21 read tools** (the cap, `src/tools/registry.ts`; raised from 17 by feature 144 for `get_execution_history`, `list_test_plans`, `get_test_plan` and `get_milestone_testing`; raised from 16 by feature 136 for `list_automation_links` and from 15 by feature 135 for `get_shared_steps`, 106 AC-9.1 amended;
-  later reads go through `qc_link_read`) plus **eighteen write tools** (`src/tools/writeRegistry.ts`, cap 18; feature 150 added `set_cycle_results_by_filter`), registered only for a read-write token.
+- **Tools**: **22 read tools** (the cap, `src/tools/registry.ts`; raised from 21 by feature 151 for `list_cycle_report_shares`, from 17 by feature 144 for `get_execution_history`, `list_test_plans`, `get_test_plan` and `get_milestone_testing`; raised from 16 by feature 136 for `list_automation_links` and from 15 by feature 135 for `get_shared_steps`, 106 AC-9.1 amended;
+  later reads go through `qc_link_read`) plus **nineteen write tools** (`src/tools/writeRegistry.ts`, cap 19; feature 150 added `set_cycle_results_by_filter`, feature 151 added `create_cycle_report_share`: a public cycle-report link, create and list only, no revoke and no company opt-in switch), registered only for a read-write token.
   **The delete exceptions, written down:** exactly two write tools delete. `delete_shared_step` (128 AC-6.4 amended; owner D-2) deletes one
   shared step group per call, only when `confirmName` equals the exact name, and QC-Link refuses a group any case uses. `unlink_automation`
   (128 AC-6.4 amended again by 136; owner D-1, 2026-11-11) removes one automation link of one case per call, never a case, repository or run. The write client's

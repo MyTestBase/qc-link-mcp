@@ -141,7 +141,7 @@ your role on the project, and a short list of things this server will not do at 
 
 | | Read token | Read-write token |
 |---|---|---|
-| Tools the assistant is offered | the **21 read tools** | the 21 read tools **plus 18 write tools** (39 in all) |
+| Tools the assistant is offered | the **22 read tools** | the 22 read tools **plus 19 write tools** (41 in all) |
 | Can it change QC-Link? | **No.** No write tool is even offered, and QC-Link would refuse one anyway | **Yes**, within your project role (next table) |
 | Typical use | looking things up: what exists, what covers what, how a cycle went | pushing cases from `example-functional-cases`, running cycles, recording results, managing shared steps |
 
@@ -152,7 +152,7 @@ turned into an empty answer.
 
 | Your project role | What the assistant can do for you |
 |---|---|
-| **Viewer** | everything the 21 read tools do. Write tools, even with a read-write token, come back as QC-Link's refusal (403) |
+| **Viewer** | everything the 22 read tools do. Write tools, even with a read-write token, come back as QC-Link's refusal (403) |
 | **Tester** | all of the above, plus every write tool **except** the two below: cycles (create, change status, duplicate, add/drop cases), results, cases (create, update, move, sync), requirement and issue links, automation links (link, unlink, verify), shared step groups (create, update) |
 | **Project Admin** | everything a Tester can, plus `define_custom_field` and `delete_shared_step` |
 
@@ -204,7 +204,7 @@ instead of guessing.
 ### 6. Every tool and the scope it needs
 
 **Token** is the permission the token must have for the tool to be offered at all; **Role** is the lowest project role
-QC-Link will accept for it. The 21 read tools never change anything.
+QC-Link will accept for it. The 22 read tools never change anything.
 
 | Tool | Token | Role | What it does |
 |---|---|---|---|
@@ -217,6 +217,7 @@ QC-Link will accept for it. The 21 read tools never change anything.
 | `get_execution_history` | read | Viewer | every attempt at a case, in a cycle or across cycles, newest first, with who ran it, when and which attempt counts; one attempt's change log (QC-Link 2.31+) |
 | `list_test_plans`, `get_test_plan` | read | Viewer | test plans (a release's cycles grouped) and one plan in full; `include` adds the rolled-up status, scope and units (QC-Link 2.36+; the rolled-up options 2.40+) |
 | `get_milestone_testing` | read | Viewer | what is being tested for a milestone: its plans and cycles with their counts (QC-Link 2.42+) |
+| `list_cycle_report_shares` | read | Tester | a cycle's public report links: state, expiry, what each shows, view count (QC-Link 2.51+; never an address) |
 | `list_issues`, `get_issue` | read | Viewer | issues (defects) |
 | `list_custom_fields` | read | Viewer | a project's custom fields |
 | `qc_link_read` | read | Viewer | read-only escape hatch for any other `GET` under the API root |
@@ -227,6 +228,7 @@ QC-Link will accept for it. The 21 read tools never change anything.
 | `link_test_case_requirements`, `link_test_case_issues` | read-write | Tester | link or unlink a case to requirements or issues |
 | `link_automation`, `unlink_automation`, `verify_automation_links` | read-write | Tester | add or remove (one at a time) a case's automation link; ask QC-Link to verify links |
 | `create_shared_step`, `update_shared_step` | read-write | Tester | create or change a shared step group |
+| `create_cycle_report_share` | read-write | Tester | make a public, read-only link to a cycle's results and give you the full address once (QC-Link 2.51+; the company must have turned public reports on) |
 | `define_custom_field` | read-write | Project Admin | add a custom field (never edits one) |
 | `delete_shared_step` | read-write | Project Admin | delete one **unused** shared step group, confirmed by its exact name |
 
@@ -234,7 +236,7 @@ QC-Link will accept for it. The 21 read tools never change anything.
 
 ## What you can ask it
 
-Twenty-one tools, grouped by what you are actually trying to do. You do not call them by name — you
+Twenty-two tools, grouped by what you are actually trying to do. You do not call them by name — you
 ask a question and the assistant picks.
 
 | Getting oriented | |
@@ -255,6 +257,7 @@ ask a question and the assistant picks.
 | `list_test_cases` | What cases exist — by folder, status, priority or title search, optionally leaving out deprecated ones (QC-Link API contract 2.18+). Find synced cases by **source ID** (`sourceId`, exact, e.g. `TC-POA-LED-001`), `sourceIdPrefix` (e.g. `TC-POA-LED`) or exact `label`; on contract **2.24+** QC-Link does the narrowing itself and two more arguments work: `sourceRepo` (cases from one source repository) and `customProperty` (custom-field name or key to value, at most 5, e.g. Persona = Property Owner). Below 2.24 those two are refused by name. Every row shows its source ID, labels and **full folder path**, so two folders called "Reports" are told apart. (`search` matches titles only.) On contract **2.25+** each row also carries `versionNumber`, `updatedAt` (when the row was last saved, for any reason) and `updatedBy` (the id of who saved it), and `updatedSince` (ISO 8601 with `Z` or an offset, or a date read as UTC midnight; inclusive; checked before the request) lists only cases saved at or after it, beside every other filter. Below 2.25 `updatedSince` is refused by name and rows are unchanged. |
 | `get_test_case` | One case **as its author wrote it** — source ID, labels, preconditions, steps in order, expected result, automation status, full folder path, version, custom-field values by name, the requirements it covers and the issues linked to it (and, on 2.25+, where it came from: `sourceDocumentPath`, `sourceArea`, `sourceSurface`, `sourceDeclaredStatus`, `sourceRationale`, `sourceBlockedBy`, `null` when unset) — by its key (`ECOM-142`, QC-Link API contract 2.9+), its id, or its **source ID** (`TC-ACH-001`, with an optional `sourceRepo` on 2.24+). On contract 2.23+ the issues come from the case itself (complete); below it they are found by a bounded scan of the project's issues and the answer says when it may be incomplete. |
 | `get_shared_steps` | The project's **shared step groups** — the reusable blocks of steps that many cases point at ("Log in as Property Owner"). No arguments: every group with its step count and how many cases use it (the first 200, and it says when there are more). With `id` or the exact `name`: the group's steps in order. With `usage: true`: the cases that use it, 100 a page. Works with a read token. |
+| `list_cycle_report_shares` | A cycle's **public report links** — each one's state (`active`, `expired`, `revoked`), who made it, when it expires, what it shows, how many times it was viewed and the last four characters of its secret. It never returns an address (QC-Link does not keep it); needs QC-Link 2.51+ |
 | `list_automation_links` | Which **automated tests** cases are linked to — a case's links (by id, key or source ID) or every link in the project, each with its state (`valid`, `stale` or `unverified`), the stale reason, the resolved document and when it was last verified. A case's answer also **warns** where its automation status and its links disagree (it never changes anything). At most 100 rows. Coverage and the cases with no automation are read through `qc_link_read` (`/projects/<id>/automation/coverage`, `/projects/<id>/automation/gaps`) |
 | `list_custom_fields` | The custom fields a project defines for test cases — name, type, options, whether required |
 
@@ -294,7 +297,7 @@ Things people actually ask:
 ## Writing to QC-Link
 
 Needs a **read-write** token (Settings → API tokens, permission *read-write*) and a **Tester** role or
-above on the project, exactly as in the web app. Seventeen tools are added; each one tells the assistant that
+above on the project, exactly as in the web app. Nineteen tools are added; each one tells the assistant that
 it **changes QC-Link**, and the assistant is told to say what it will change before it does.
 
 | Tool | What it does |
@@ -313,6 +316,7 @@ it **changes QC-Link**, and the assistant is told to say what it will change bef
 | `link_test_case_issues` | Links a case to issues (`add`) or unlinks it (`drop`), naming issues by id as `list_issues` returns them. An issue of another project, or one that does not exist, is named and not linked. Dropping removes only the link. Answers are read from QC-Link's own result on 2.23+. |
 | `create_shared_step` | Creates a **shared step group**: a name (unique in the project), an optional description and at least one step. Asking again for the same group creates nothing; the same name with different steps is never overwritten — it names the group that holds it and points at `update_shared_step`. Cases then use it with `{sharedStep: "<name or id>"}` in `steps` (see below). |
 | `update_shared_step` | Changes a group's name, description and steps, found by id or exact name; **the steps you send replace the whole list**, and leaving `steps` out keeps them as they are (a rename or a new description). Every case that uses the group changes with it, so while any case uses it nothing is written until the call is repeated with `confirmUsage` set to the number of cases (the refusal lists the first ten). Sending what the group already holds changes nothing. |
+| `create_cycle_report_share` | **Makes a public link to a cycle's results** for someone without a QC-Link account (QC-Link 2.51+). The answer gives the full address **once** — QC-Link keeps only a hash of the secret and cannot show it again — and reminds you that anyone holding it can read the snapshot until it expires. By default it expires in 30 days and hides failure messages, notes, people and build details; ask for any of them with `include`, and for 1 to 90 days with `expiresInDays`. Needs the Tester role and a company that has turned public reports on (a **Company Admin** does that in QC-Link settings; this server cannot). A cycle holds at most 20 active links and you can make 10 an hour. **It cannot revoke a link** — do that in the QC-Link web app. Each call makes a new link. |
 | `link_automation` | Links a case to the automated test that covers it: a case id such as `TC-PO-EXP-0015` in a repository already registered in the project (`example-playwright`). The case is named by id, key or source ID. The id must be `TC-<AREA>-NNNN` (uppercase, exactly four digits) and is never repaired; asking again creates nothing. A new link is `unverified` until verified. It never changes the case or its automation status |
 | `unlink_automation` | **The second thing this server deletes, narrowly.** Removes one link of one case, by repository and automation case id — never a case, a repository or a run. A link that is not there removes nothing. The case and its automation status are not changed (the answer warns if the status and the remaining links now disagree) |
 | `verify_automation_links` | Asks QC-Link to re-check every link in the project against the automation repository. Reports what was checked, valid and stale, and any repository QC-Link could not read (no access token or GitHub App on it) with the reason — those links are **not checked** and keep their state. Lists the stale links by case key |

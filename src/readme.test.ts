@@ -67,9 +67,9 @@ describe('FR-5 (feature 129): the cycle-status docs say what the tools do', () =
     });
 
     it('[FR-5] AC-5.3: the README and CLAUDE.md say how many write tools there are and that nothing deletes but the one named exception (count 11 -> 14 by feature 135, 17 by feature 136)', () => {
-        expect(readme).toContain('Seventeen tools are added');
+        expect(readme).toContain('Nineteen tools are added');
         expect(readme).toMatch(/almost nothing deletes/);
-        expect(claudeMd).toMatch(/eighteen write tools/i);
+        expect(claudeMd).toMatch(/nineteen write tools/i);
         expect(claudeMd).toContain('Nothing deletes except two narrow things');
     });
 });
@@ -104,7 +104,7 @@ describe('FR-9 (feature 131): the case-sync docs say what the tools do', () => {
 
     it('[FR-9] AC-9.3: CLAUDE.md records feature 131 and the new counts', () => {
         expect(claudeMd).toContain('131-mcp-case-sync');
-        expect(claudeMd).toMatch(/21 read tools/);
+        expect(claudeMd).toMatch(/22 read tools/);
     });
 });
 
@@ -124,14 +124,14 @@ describe('FR-4, NFR-1 (feature 135): the docs say what the tool surface is, and 
         expect(claudeMd).not.toMatch(/Nothing deletes, ever\.\s*\n\n/);
     });
 
-    it('[NFR-1] CLAUDE.md states the counts: 21 read tools and eighteen write tools', () => {
-        expect(claudeMd).toMatch(/21 read tools/);
-        expect(claudeMd).toMatch(/eighteen write tools/);
+    it('[NFR-1] CLAUDE.md states the counts: 22 read tools and nineteen write tools', () => {
+        expect(claudeMd).toMatch(/22 read tools/);
+        expect(claudeMd).toMatch(/nineteen write tools/);
     });
 
-    it('[NFR-1] the README states the counts: twenty-one read tools and eighteen write tools', () => {
-        expect(readme).toContain('Twenty-one tools, grouped');
-        expect(readme).toContain('Seventeen tools are added');
+    it('[NFR-1] the README states the counts: twenty-two read tools and nineteen write tools', () => {
+        expect(readme).toContain('Twenty-two tools, grouped');
+        expect(readme).toContain('Nineteen tools are added');
     });
 
     it('[FR-12] the active-feature block keeps 135 honest: Phase A and Phase B built and merged, contract 2.25, and names the 129 amendment in flight', () => {
@@ -168,9 +168,9 @@ describe('135: the README states the scope of access', () => {
     });
 
     it('[NFR-1] says what a read token and a read-write token are offered, with the real counts', () => {
-        expect(scope).toContain('21 read tools');
-        expect(scope).toContain('18 write tools');
-        expect(scope).toContain('39 in all');
+        expect(scope).toContain('22 read tools');
+        expect(scope).toContain('19 write tools');
+        expect(scope).toContain('41 in all');
     });
 
     it('[FR-4] names the roles: Viewer reads, Tester writes, Project Admin also defines fields and deletes a group', () => {

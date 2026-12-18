@@ -9,6 +9,7 @@ import { linkTestCaseIssues, linkTestCaseRequirements } from './caseLinks.js';
 import { syncTestCases } from './syncTestCases.js';
 import { createSharedStep, deleteSharedStep, updateSharedStep } from './sharedStepWrites.js';
 import { linkAutomation, unlinkAutomation, verifyAutomationLinks } from './automationLinks.js';
+import { createCycleReportShare } from './cycleReportShares.js';
 import type { WriteToolDefinition } from './types.js';
 
 /**
@@ -16,7 +17,7 @@ import type { WriteToolDefinition } from './types.js';
  *
  * Separate from `TOOL_REGISTRY` on purpose: the read registry's tests assert that nothing in it can
  * change QC-Link, and these tools are offered **only** to a read-write token. Each group is bounded
- * on its own (the cap exists so a model is not choosing among too many tools at once: 15, raised to 17 by feature 136 for its three write tools, and to 18 by feature 150 for `set_cycle_results_by_filter`).
+ * on its own (the cap exists so a model is not choosing among too many tools at once: 15, raised to 17 by feature 136 for its three write tools, to 18 by feature 150 for `set_cycle_results_by_filter`, and to 19 by feature 151 for `create_cycle_report_share`).
  *
  * **Exactly two tools here delete.** `delete_shared_step` (128 FR-6 AC-6.4 as amended by feature 135, owner D-2) — one
  * shared step group per call, exact-name confirmation, refused by QC-Link while any case uses it — and `unlink_automation`
@@ -43,6 +44,7 @@ export const WRITE_TOOL_REGISTRY: readonly WriteToolDefinition[] = [
     linkAutomation,
     unlinkAutomation,
     verifyAutomationLinks,
+    createCycleReportShare,
 ];
 
-export const MAX_WRITE_TOOLS = 18;
+export const MAX_WRITE_TOOLS = 19;

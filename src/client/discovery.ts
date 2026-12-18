@@ -22,6 +22,8 @@ export interface Discovered {
     readonly id?: string | undefined;
     readonly apiUrl?: string | undefined;
     readonly tokenCreationUrl?: string | undefined;
+    /** The QC-Link web app's address (feature 151): used only to print a link, never as a request destination. */
+    readonly webUrl?: string | undefined;
 }
 
 export type DiscoveryOutcome =
@@ -63,8 +65,9 @@ export const discover = async (origin: string, timeoutMs: number = STARTUP_TIMEO
             id: text(record.id),
             apiUrl: text(record.apiUrl),
             tokenCreationUrl: text(record.tokenCreationUrl),
+            webUrl: text(record.webUrl),
         };
-        if (!info.name && !info.id && !info.apiUrl && !info.tokenCreationUrl) return missing('no usable fields');
+        if (!info.name && !info.id && !info.apiUrl && !info.tokenCreationUrl && !info.webUrl) return missing('no usable fields');
         return { described: true, info };
     } catch {
         return missing('unreadable answer');
@@ -135,4 +138,16 @@ export const tokenPageFor = (info: Discovered | undefined, apiUrl: string): stri
     if (!link) return GENERIC_TOKEN_PAGE;
     if (isLocalHost(link.hostname) && !isLocalHost(new URL(apiUrl).hostname)) return GENERIC_TOKEN_PAGE;
     return link.toString();
+};
+
+/**
+ * The QC-Link web app's origin, to print a public link with (feature 151 FR-1 AC-1.4). It is read from what QC-Link
+ * advertises and is never a destination for a request. A local address while the user's QC-Link is not local is a
+ * deployment mistake (#610) and is dropped, so a link is never printed that the user's recipient could not open.
+ */
+export const webOriginFor = (info: Discovered | undefined, apiUrl: string): string | undefined => {
+    const web = parseHttp(info?.webUrl);
+    if (!web) return undefined;
+    if (isLocalHost(web.hostname) && !isLocalHost(new URL(apiUrl).hostname)) return undefined;
+    return web.origin;
 };

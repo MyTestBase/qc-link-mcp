@@ -74,6 +74,7 @@ describe('FR-1: write tools are offered only to a read-write token', () => {
             link_automation: { projectId: 'p1', testCaseId: 't1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
             unlink_automation: { projectId: 'p1', testCaseId: 't1', repo: 'innago-playwright', caseId: 'TC-PO-EXP-0015' },
             verify_automation_links: { projectId: 'p1' },
+            create_cycle_report_share: { projectId: 'p1', cycleId: 'c1' },
         };
 
         for (const tool of WRITE_TOOL_REGISTRY) {
@@ -99,8 +100,8 @@ describe('NFR-1: a write cannot happen by accident', () => {
         expect(WRITE_TOOL_REGISTRY.find((tool) => tool.name === 'unlink_automation')?.description).toContain('ONE automation link');
     });
 
-    it('[NFR-1] AC-6.4: there are 18 write tools (feature 136 added three, feature 150 one, NFR-3), and the shared step and automation tools are among them', () => {
-        expect(WRITE_TOOL_REGISTRY).toHaveLength(18);
+    it('[NFR-1] AC-6.4: there are 19 write tools (feature 136 added three, feature 150 one, feature 151 one, NFR-3), and the shared step and automation tools are among them', () => {
+        expect(WRITE_TOOL_REGISTRY).toHaveLength(19);
         expect(WRITE_TOOL_REGISTRY).toHaveLength(MAX_WRITE_TOOLS);
         for (const name of ['create_shared_step', 'update_shared_step', 'delete_shared_step', 'link_automation', 'unlink_automation', 'verify_automation_links']) {
             expect(WRITE_TOOL_REGISTRY.map((tool) => tool.name)).toContain(name);

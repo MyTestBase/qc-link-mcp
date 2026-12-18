@@ -119,12 +119,14 @@ export const CONTRACT_FEATURES = {
     listServerFilters: '2.47',
     /** `POST /projects/:pid/test-cases/by-keys`: many case keys resolved in one request - feature 150 (backend contract 2.50). */
     testCaseKeysBatch: '2.50',
+    /** Public cycle-report share links: create and list under `/projects/:pid/test-cycles/:cid/report-shares` - feature 151 (backend contract 2.51). */
+    cycleReportShares: '2.51',
 } as const;
 
 export type ContractFeature = keyof typeof CONTRACT_FEATURES;
 
 /** The newest contract minor any feature here depends on; what this client was built and tested against. */
-export const NEWEST_USED_CONTRACT = '2.50';
+export const NEWEST_USED_CONTRACT = '2.51';
 
 /**
  * Whether a QC-Link reporting `serverVersion` honours `feature`.
@@ -169,6 +171,7 @@ const FEATURE_LABELS: Record<ContractFeature, string> = {
     automationCaseIdShapes: 'automation case ids with a two-to-four-digit number or a letter suffix (such as MC-AT-07)',
     caseSourceIdMissingFilter: 'reading only the cases that have no source ID before a sync (hasSourceId)',
     testCaseKeysBatch: 'looking up many test cases by key in one request',
+    cycleReportShares: 'public cycle-report share links',
     resultBlocked: 'recording a result as blocked',
     executionHistory: 'reading the history of a case\'s attempts',
     testPlans: 'test plans',
@@ -207,6 +210,8 @@ const FALLS_BACK: readonly ContractFeature[] = [
     'listServerFilters',
     // Feature 150: used only when present; older QC-Link keeps the per-key lookup, so it is not listed as unavailable at startup.
     'testCaseKeysBatch',
+    // Feature 151: both tools refuse by name below 2.51, so it is not listed as unavailable at startup.
+    'cycleReportShares',
 ];
 
 export const describeFeature = (feature: ContractFeature): string =>

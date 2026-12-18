@@ -125,7 +125,7 @@ describe('FR-5: server-side filters and sort (contract 2.47)', () => {
 
 describe('FR-6: the contract table', () => {
     it('[FR-6] AC-6.1: each new capability turns on at its contract and not before; the newest used contract is the one named by NEWEST_USED_CONTRACT', () => {
-        expect(NEWEST_USED_CONTRACT).toBe('2.50');
+        expect(NEWEST_USED_CONTRACT).toBe('2.51');
         const expected = { resultBlocked: '2.30', executionHistory: '2.31', testPlans: '2.36', buildFilters: '2.38', planRollup: '2.40', milestoneTesting: '2.42', listServerFilters: '2.47' } as const;
         for (const [feature, version] of Object.entries(expected) as Array<[keyof typeof expected, string]>) {
             expect(CONTRACT_FEATURES[feature]).toBe(version);

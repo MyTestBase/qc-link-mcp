@@ -125,6 +125,15 @@ export const classifyFailure = (status: number, detail?: string, context: Failur
             message: `A personal access token cannot create, list, rotate or revoke tokens. Do this in the QC-Link web app at ${page}. This is a refusal, not an empty result.`,
         };
     }
+    if (status === 403 && context.code === 'PUBLIC_REPORTS_DISABLED') {
+        // Feature 151 FR-2 AC-2.1: only a Company Admin can turn this on; this server never does.
+        return {
+            kind: 'refused',
+            status,
+            code: 'PUBLIC_REPORTS_DISABLED',
+            message: `Public cycle reports are turned off for this company [PUBLIC_REPORTS_DISABLED]. A Company Admin must turn them on in QC-Link settings; this server cannot change that setting. No link was created.`,
+        };
+    }
     if (status === 403) {
         return {
             kind: 'refused',
@@ -181,6 +190,15 @@ export const classifyFailure = (status: number, detail?: string, context: Failur
             status,
             code: 'SHARED_STEP_IN_USE',
             message: `QC-Link refused to delete this shared step group because test cases still use it [SHARED_STEP_IN_USE]${suffix}. Nothing was deleted.`,
+        };
+    }
+    if (status === 409 && context.code === 'SHARE_LIMIT_REACHED') {
+        // Feature 151 FR-2 AC-2.2: 20 active links per cycle. Revoking is done in the web app.
+        return {
+            kind: 'conflict',
+            status,
+            code: 'SHARE_LIMIT_REACHED',
+            message: `This cycle already has the most active public links QC-Link allows (20) [SHARE_LIMIT_REACHED]${suffix}. No link was created. Revoke one in the QC-Link web app, or wait for one to expire.`,
         };
     }
     if (status === 409) {
