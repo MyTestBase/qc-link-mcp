@@ -48,15 +48,16 @@ describe('FR-1: create_cycle_report_share', () => {
     });
 
     it('[FR-1] AC-1.2: expiry and chosen visibility are sent as given and the answer echoes what QC-Link recorded', async () => {
-        const { client, writes } = fakeWriteClient({}, { [POST]: created({ failureMessages: true }) }, '2.51');
+        const { client, writes } = fakeWriteClient({}, { [POST]: created({ failureMessages: true, notes: true }) }, '2.51');
         withWeb(client);
 
         const view = parse<Created>(
-            await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1', expiresInDays: 7, include: { failureMessages: true } })
+            await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1', expiresInDays: 7, include: { failureMessages: true, notes: true } })
         );
 
-        expect(writes[0]?.body).toEqual({ expiresInDays: 7, include: { failureMessages: true } });
+        expect(writes[0]?.body).toEqual({ expiresInDays: 7, include: { failureMessages: true, notes: true } });
         expect(view.visibility).toContain('failureMessages');
+        expect((view as unknown as { include: unknown }).include).toEqual({ failureMessages: true, notes: true, people: false, buildDetails: false });
     });
 
     it('[FR-1] AC-1.3: an expiry outside 1 to 90 or not whole is refused at the boundary', () => {
@@ -255,5 +256,75 @@ describe('registries and the real client (review fixes)', () => {
         } finally {
             vi.unstubAllGlobals();
         }
+    });
+});
+
+describe('review fixes: functional cases FC-SHARE-9, 11, 15, 16, 22, 25, 38 to 41', () => {
+    const distinct = (n: number): ReturnType<typeof ok> => ok({ success: true, data: { share: shareRow(), token: `${String(n).padStart(2, '0')}${TOKEN.slice(2)}` } });
+
+    it('[FC-SHARE-11] AC-1.6: two creates return two different secrets', async () => {
+        const { client } = fakeWriteClient({}, { [POST]: (_b, n) => distinct(n) as never }, '2.51');
+        withWeb(client);
+        const a = parse<Created>(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' }));
+        const b = parse<Created>(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' }));
+        expect(a.link).not.toBe(b.link);
+    });
+
+    it('[FC-SHARE-22] AC-2.5: a slash and a space in an id are encoded too', async () => {
+        const { client, writes } = fakeWriteClient({}, { 'POST /projects/a%2Fb/test-cycles/c%20d/report-shares': created() }, '2.51');
+        withWeb(client);
+        await createCycleReportShare.run(client, { projectId: 'a/b', cycleId: 'c d' });
+        expect(writes[0]?.path).toBe('/projects/a%2Fb/test-cycles/c%20d/report-shares');
+    });
+
+    it('[FC-SHARE-16] AC-2.2: a 429 carrying a wait is worded with the wait, and the cap says no link was made', () => {
+        expect(classifyFailure(429, undefined, { retryAfterSeconds: 3600 }).message).toMatch(/3600 seconds/);
+        expect(classifyFailure(409, undefined, { code: 'SHARE_LIMIT_REACHED' }).message).toMatch(/No link was created/);
+    });
+
+    it('[FC-SHARE-25] AC-3.1: every field of a link row comes through', async () => {
+        const row = { ...shareRow({ people: true }), createdBy: { id: 'u1', name: 'Ada' }, viewCount: 2, lastViewedAt: '2026-12-19T10:00:00.000Z', revokedAt: '2026-12-20T00:00:00.000Z', status: 'revoked' };
+        const { client } = fakeClient({ [PATH]: ok({ success: true, data: { sharingEnabled: true, shares: [row] } }) }, '2.51');
+        const view = parse<{ shares: Record<string, unknown>[] }>(await listCycleReportShares.run(client, { projectId: 'p1', cycleId: 'cy-1' }));
+        expect(view.shares[0]).toMatchObject({ id: 'sh-1', status: 'revoked', createdBy: 'Ada', createdAt: '2026-12-18T00:00:00.000Z', expiresAt: '2027-01-17T00:00:00.000Z', revokedAt: '2026-12-20T00:00:00.000Z', lastViewedAt: '2026-12-19T10:00:00.000Z', viewCount: 2 });
+        expect(String(view.shares[0]?.shows)).toContain('people');
+    });
+
+    it('[FC-SHARE-38] AC-2.6: a 5xx, an unreachable QC-Link and an unreadable answer each say a link may exist; a refusal does not', async () => {
+        const failure = (kind: 'server_error' | 'unavailable' | 'malformed_response' | 'refused'): ReturnType<typeof refused> => ({ ok: false, failure: { kind, message: 'x' } }) as never;
+        for (const kind of ['server_error', 'unavailable', 'malformed_response'] as const) {
+            const { client, writes } = fakeWriteClient({}, { [POST]: failure(kind) }, '2.51');
+            const refusal = refusalOf(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' }));
+            expect(refusal.text, kind).toContain('list_cycle_report_shares');
+            expect(writes, kind).toHaveLength(1);
+        }
+        const { client } = fakeWriteClient({}, { [POST]: failure('refused') }, '2.51');
+        expect(refusalOf(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' })).text).not.toContain('may have been created');
+    });
+
+    it('[FC-SHARE-39] AC-2.5: a 400 and a 401 are passed on by name', async () => {
+        for (const [status, kind] of [[400, 'invalid_request'], [401, 'unauthenticated']] as const) {
+            const { client } = fakeWriteClient({}, { [POST]: refused(status, 'bad') }, '2.51');
+            expect(refusalOf(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' })).reason).toBe(kind);
+        }
+    });
+
+    it('[FC-SHARE-40] AC-1.2: an empty include sends no include', async () => {
+        const { client, writes } = fakeWriteClient({}, { [POST]: created() }, '2.51');
+        withWeb(client);
+        await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1', include: {} });
+        expect(writes[0]?.body).toEqual({});
+    });
+
+    it('[FC-SHARE-41] AC-3.1: a list for another company\'s project is a not-found, never an empty list', async () => {
+        const { client } = fakeClient({ [PATH]: refused(404) }, '2.51');
+        expect(refusalOf(await listCycleReportShares.run(client, { projectId: 'p1', cycleId: 'cy-1' })).reason).toBe('not_found');
+    });
+
+    it('[FC-SHARE-42] §2 / SC-3: there is no revoke or opt-in tool in either registry and no new delete', async () => {
+        const { TOOL_REGISTRY } = await import('./registry.js');
+        const { WRITE_TOOL_REGISTRY } = await import('./writeRegistry.js');
+        const names = [...TOOL_REGISTRY, ...WRITE_TOOL_REGISTRY].map((t) => t.name);
+        expect(names.filter((n) => /report_share|report-share|sharing/.test(n)).sort()).toEqual(['create_cycle_report_share', 'list_cycle_report_shares']);
     });
 });

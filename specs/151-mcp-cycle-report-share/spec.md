@@ -1,7 +1,7 @@
 ---
 feature: "151"
 slug: mcp-cycle-report-share
-version: 0.1.1
+version: 0.1.3
 status: Approved            # Draft → Review → Approved → Implemented → Deprecated
 brd_sources: [BRD-INTEG-2, BRD-REPORT-1]
 repo_role: mcp
@@ -100,6 +100,7 @@ Every refusal QC-Link gives is passed on in words a user can act on, and nothing
 - AC-2.3 · Given QC-Link below contract 2.51, then the call is refused locally, naming 2.51, and nothing is sent.
 - AC-2.4 · Given a read token, then the tool is not offered; given a project role below Tester, QC-Link's 403 is shown by name.
 - AC-2.5 · Given an unknown project or cycle, then QC-Link's not-found is shown.
+- AC-2.6 · Given a create whose outcome is unknown (QC-Link answered 5xx, could not be reached, or answered something unreadable), then the refusal says a public link may have been created and to check with the list tool before asking again; a create is never repeated by this server.
 
 ### FR-3 · v1.0 · Active
 **Priority**: Must · **Source**: BRD-REPORT-1 · **Since**: 0.1.0 · **Changed**: 0.1.0 (2026-12-18)
@@ -158,11 +159,11 @@ description read at startup (for the web address). Both routes are new in API co
 
 | Requirement | Task(s) | Test file(s) | Gate coverage |
 |---|---|---|---|
-| FR-1 | T1.1, T1.2 | `src/tools/cycleReportShares.test.ts` | unit, integration, live |
-| FR-2 | T1.1 | `src/tools/cycleReportShares.test.ts` | unit, live |
-| FR-3 | T1.3 | `src/tools/cycleReportShares.test.ts` | unit, integration, live |
-| NFR-1 | T1.1, T1.3 | same | unit |
-| NFR-2 | T1.1, T1.3 | same | unit |
+| FR-1 | T1.1, T1.2 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-1 to FC-SHARE-12, FC-SHARE-35, FC-SHARE-40 | unit, live |
+| FR-2 | T1.1 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-13 to FC-SHARE-24, FC-SHARE-36, FC-SHARE-38, FC-SHARE-39, FC-SHARE-42 | unit, live |
+| FR-3 | T1.3 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-19, FC-SHARE-25 to FC-SHARE-31, FC-SHARE-35, FC-SHARE-41 | unit, live |
+| NFR-1 | T1.1, T1.3 | same; FC-SHARE-12, FC-SHARE-29, FC-SHARE-32, FC-SHARE-33, FC-SHARE-37 | unit |
+| NFR-2 | T1.1, T1.3 | same; FC-SHARE-11, FC-SHARE-16, FC-SHARE-34, FC-SHARE-38 | unit |
 
 ## 12. Assumptions & Dependencies
 
@@ -177,3 +178,5 @@ description read at startup (for the web address). Both routes are new in API co
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-18 | — | initial draft; status Approved with the owner's scope (create and list only) | owner asked for the assistant to create the public link and approved the scope in session |
 | 0.1.1 | 2026-12-18 | FR-3, §2 | non-goal reworded (read token not offered create; list offered); AC-3.5 says offered is not allowed; sibling links fixed; NFR-1 verification narrowed to what is tested | sdet-reviewer findings M1, B1 |
+| 0.1.2 | 2026-12-18 | — | functional case suite added (`specs/functional/cycle-report-share/`) and traced in section 11 | owner asked for functional cases after the feature merged |
+| 0.1.3 | 2026-12-18 | FR-2 | AC-2.6 added: an unknown create outcome says a link may exist | sdet-reviewer M5 on the functional suite: a 5xx or dropped connection on a non-idempotent create risks a duplicate public link |
