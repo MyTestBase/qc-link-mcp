@@ -296,6 +296,8 @@ describe('review fixes: functional cases FC-SHARE-9, 11, 15, 16, 22, 25, 38 to 4
             const { client, writes } = fakeWriteClient({}, { [POST]: failure(kind) }, '2.51');
             const refusal = refusalOf(await createCycleReportShare.run(client, { projectId: 'p1', cycleId: 'cy-1' }));
             expect(refusal.text, kind).toContain('list_cycle_report_shares');
+            expect(refusal.text, kind).not.toMatch(/[A-Za-z0-9_-]{43}/);
+            expect(refusal.text, kind).not.toContain('try again later');
             expect(writes, kind).toHaveLength(1);
         }
         const { client } = fakeWriteClient({}, { [POST]: failure('refused') }, '2.51');

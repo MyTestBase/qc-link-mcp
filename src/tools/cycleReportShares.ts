@@ -85,7 +85,7 @@ export const createCycleReportShare = defineWriteTool({
                 unknown
                     ? {
                           kind: created.failure.kind,
-                          message: `${created.failure.message} A public link may have been created: check with list_cycle_report_shares before asking again, because each call makes a new link.`,
+                          message: `QC-Link did not confirm whether the link was made (${created.failure.kind}). A public link may have been created: check with list_cycle_report_shares before asking again, because each call makes a new link. Do not repeat this call until you have checked.`,
                       }
                     : created.failure
             );
