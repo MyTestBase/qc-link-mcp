@@ -1,7 +1,7 @@
 ---
 feature: "151"
 slug: mcp-cycle-report-share
-version: 0.1.1
+version: 0.1.2
 status: Approved            # Draft → Review → Approved → Implemented → Deprecated
 brd_sources: [BRD-INTEG-2, BRD-REPORT-1]
 repo_role: mcp
@@ -158,11 +158,11 @@ description read at startup (for the web address). Both routes are new in API co
 
 | Requirement | Task(s) | Test file(s) | Gate coverage |
 |---|---|---|---|
-| FR-1 | T1.1, T1.2 | `src/tools/cycleReportShares.test.ts` | unit, integration, live |
-| FR-2 | T1.1 | `src/tools/cycleReportShares.test.ts` | unit, live |
-| FR-3 | T1.3 | `src/tools/cycleReportShares.test.ts` | unit, integration, live |
-| NFR-1 | T1.1, T1.3 | same | unit |
-| NFR-2 | T1.1, T1.3 | same | unit |
+| FR-1 | T1.1, T1.2 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-1 to FC-SHARE-12, FC-SHARE-35, FC-SHARE-37 | unit, integration, live |
+| FR-2 | T1.1 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-13 to FC-SHARE-24, FC-SHARE-36 | unit, live |
+| FR-3 | T1.3 | `src/tools/cycleReportShares.test.ts`; FC-SHARE-25 to FC-SHARE-31 | unit, integration, live |
+| NFR-1 | T1.1, T1.3 | same; FC-SHARE-12, FC-SHARE-29, FC-SHARE-32, FC-SHARE-33, FC-SHARE-37 | unit |
+| NFR-2 | T1.1, T1.3 | same; FC-SHARE-11, FC-SHARE-16, FC-SHARE-34 | unit |
 
 ## 12. Assumptions & Dependencies
 
@@ -177,3 +177,4 @@ description read at startup (for the web address). Both routes are new in API co
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-18 | — | initial draft; status Approved with the owner's scope (create and list only) | owner asked for the assistant to create the public link and approved the scope in session |
 | 0.1.1 | 2026-12-18 | FR-3, §2 | non-goal reworded (read token not offered create; list offered); AC-3.5 says offered is not allowed; sibling links fixed; NFR-1 verification narrowed to what is tested | sdet-reviewer findings M1, B1 |
+| 0.1.2 | 2026-12-18 | — | functional case suite added (`specs/functional/cycle-report-share/`) and traced in section 11 | owner asked for functional cases after the feature merged |
