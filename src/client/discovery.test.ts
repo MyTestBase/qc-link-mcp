@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { discover, resolveAddress, tokenPageFor, type DiscoveryOutcome } from './discovery.js';
+import { discover, resolveAddress, tokenPageFor, webOriginFor, type DiscoveryOutcome } from './discovery.js';
 import { GENERIC_TOKEN_PAGE } from './token.js';
 
 afterEach(() => {
@@ -137,5 +137,19 @@ describe('FR-8: the token-creation page', () => {
         );
         expect(tokenPageFor(undefined, 'https://api.example.com/api/v1')).toBe(GENERIC_TOKEN_PAGE);
         expect(tokenPageFor({ tokenCreationUrl: 'not a url' }, 'https://api.example.com/api/v1')).toBe(GENERIC_TOKEN_PAGE);
+    });
+});
+
+describe('webOriginFor (feature 151 FR-1 AC-1.4)', () => {
+    it('gives the advertised web origin, a path ignored', () => {
+        expect(webOriginFor({ webUrl: 'https://qc.example.com/app/' }, 'https://api.example.com/api/v1')).toBe('https://qc.example.com');
+    });
+    it('gives nothing when none is advertised or it is not http(s)', () => {
+        expect(webOriginFor(undefined, 'https://api.example.com/api/v1')).toBeUndefined();
+        expect(webOriginFor({ webUrl: 'ftp://qc.example.com' }, 'https://api.example.com/api/v1')).toBeUndefined();
+    });
+    it('drops a local address when the QC-Link reached is not local (#610), and keeps it when it is local', () => {
+        expect(webOriginFor({ webUrl: 'http://localhost:5173' }, 'https://api.example.com/api/v1')).toBeUndefined();
+        expect(webOriginFor({ webUrl: 'http://localhost:5173' }, 'http://localhost:3000/api/v1')).toBe('http://localhost:5173');
     });
 });

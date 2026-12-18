@@ -5,7 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { QcLinkClient } from './client/QcLinkClient.js';
 import { QcLinkWriteClient } from './client/QcLinkWriteClient.js';
 import { WRITE_TOOL_REGISTRY } from './tools/writeRegistry.js';
-import { discover, resolveAddress, tokenPageFor, STARTUP_TIMEOUT_MS } from './client/discovery.js';
+import { discover, resolveAddress, tokenPageFor, webOriginFor, STARTUP_TIMEOUT_MS } from './client/discovery.js';
 import { introspect } from './client/introspection.js';
 import { UNKNOWN_FACTS, type TokenFacts } from './client/tokenFacts.js';
 import { checkContractVersion, supportsFeature } from './client/version.js';
@@ -194,7 +194,7 @@ export const start = async (): Promise<StartResult> => {
     for (const line of report.lines) say(`qc-link-mcp: ${line}`);
 
     const clientConfig = { apiUrl: address.apiUrl, token: config.token };
-    const clientOptions = { facts, tokenPage };
+    const clientOptions = { facts, tokenPage, webOrigin: webOriginFor(info, address.apiUrl) };
     const client = new QcLinkClient(clientConfig, version.serverVersion, clientOptions);
     // Write tools only for a token QC-Link said is read-write; unknown is not enough (128 FR-1 AC-1.2).
     const writeClient =

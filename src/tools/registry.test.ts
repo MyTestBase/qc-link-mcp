@@ -9,8 +9,8 @@ import { QcLinkClient } from '../client/QcLinkClient.js';
  * passing while missing whatever is added next, which is the whole failure mode.
  */
 describe('FR-9: the tool surface is bounded and task-shaped', () => {
-    it('[FR-9] AC-9.1 / FC-MCP-34: the default surface is at most 21 tools (raised from 15 by feature 135, to 17 by feature 136, and to 21 by feature 144, owner D-2)', () => {
-        expect(MAX_DEFAULT_TOOLS).toBe(21);
+    it('[FR-9] AC-9.1 / FC-MCP-34: the default surface is at most 22 tools (raised from 15 by feature 135, to 17 by feature 136, to 21 by feature 144, owner D-2, and to 22 by feature 151)', () => {
+        expect(MAX_DEFAULT_TOOLS).toBe(22);
         expect(TOOL_REGISTRY.length).toBeLessThanOrEqual(MAX_DEFAULT_TOOLS);
     });
 
@@ -19,7 +19,7 @@ describe('FR-9: the tool surface is bounded and task-shaped', () => {
     });
 
     it('[136 FR-1] [136 NFR-3] list_automation_links is a default tool and the only automation read tool; coverage and gaps go through qc_link_read (D-2)', () => {
-        expect(TOOL_REGISTRY).toHaveLength(21);
+        expect(TOOL_REGISTRY).toHaveLength(22);
         const names = TOOL_REGISTRY.map((tool) => tool.name);
         expect(names).toContain('list_automation_links');
         expect(names.filter((name) => /automation|coverage|gaps/.test(name))).toEqual(['list_automation_links']);
