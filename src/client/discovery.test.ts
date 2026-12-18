@@ -153,3 +153,9 @@ describe('webOriginFor (feature 151 FR-1 AC-1.4)', () => {
         expect(webOriginFor({ webUrl: 'http://localhost:5173' }, 'http://localhost:3000/api/v1')).toBe('http://localhost:5173');
     });
 });
+
+describe('webOriginFor, the fourth cell (functional case FC-SHARE-9)', () => {
+    it('keeps a non-local web address when the API reached is local', () => {
+        expect(webOriginFor({ webUrl: 'https://qc.example.com' }, 'http://localhost:3000/api/v1')).toBe('https://qc.example.com');
+    });
+});

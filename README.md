@@ -376,6 +376,24 @@ retried. To overwrite on purpose, send the case again without a version. A case 
 **On an older QC-Link** every one of these inputs is refused by name, naming contract 2.25, and nothing is sent: a `sharedStep` step in a
 sync, any provenance argument, `expectedVersionNumber`, and `updatedSince`. Calls that use none of them behave as they always did.
 
+### Sharing a cycle's results with someone outside QC-Link (QC-Link 2.51+)
+
+Ask the assistant for a **public link** to a cycle's results — for a stakeholder or client who has no QC-Link account:
+
+> "Give me a shareable link for the Regression 2026.09 cycle." · "Make one that expires in a week and shows failure messages." · "Which public links does this cycle have, and has anyone opened them?"
+
+- **`create_cycle_report_share`** makes the link and gives you the **full address once**. QC-Link keeps only a hash of the secret, so neither it nor
+  the assistant can show the address again; copy it from the answer. Anyone who holds the link can read the snapshot until it expires, so send it
+  only to the people meant to see it.
+- **What it shows.** By default the link expires in **30 days** and hides failure messages, notes, people's names and build details. Say so if you
+  want any of them shown (`include`), or a different expiry (1 to 90 days, `expiresInDays`).
+- **`list_cycle_report_shares`** lists a cycle's links — active, expired or revoked, who made each, when it expires, what it shows, how many
+  times it was opened — and never an address. A read token can use it.
+- **Who and when.** You need the **Tester** role on the project, a read-write token to create, and a company that has **turned public reports on**
+  (a Company Admin does that in QC-Link settings; the assistant cannot, and tells you so if it is off). A cycle can hold **20 active links**, and
+  you can make **10 an hour**. Each request makes a new link.
+- **Revoking** a link is done in the QC-Link web app, not by the assistant.
+
 ### Running cases again
 
 The results of a **closed** cycle can never be changed — not by you, not by the assistant. Three ways to

@@ -78,7 +78,18 @@ export const createCycleReportShare = defineWriteTool({
         if (args.include && Object.keys(args.include).length > 0) body.include = args.include;
 
         const created = await client.post(sharesPath(args.projectId, args.cycleId), body);
-        if (!created.ok) return refusal(created.failure);
+        if (!created.ok) {
+            // Spec 151 AC-2.6: when the outcome is unknown (the request may have been applied), say a public link may exist.
+            const unknown = ['server_error', 'unavailable', 'malformed_response'].includes(created.failure.kind);
+            return refusal(
+                unknown
+                    ? {
+                          kind: created.failure.kind,
+                          message: `${created.failure.message} A public link may have been created: check with list_cycle_report_shares before asking again, because each call makes a new link.`,
+                      }
+                    : created.failure
+            );
+        }
 
         const data = record(unwrap<unknown>(created.data));
         const share = record(data.share);
