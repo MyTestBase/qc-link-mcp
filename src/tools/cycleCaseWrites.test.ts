@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { updateTestCycleCases, MAX_KEYS_PER_CALL } from './cycleCaseWrites.js';
+import { updateTestCycleCases, resolveCaseKeys, MAX_KEYS_PER_CALL } from './cycleCaseWrites.js';
 import { fakeWriteClient } from '../../tests/support/fakeWriteClient.js';
 import { ok, refused, parse, refusalOf } from '../../tests/support/fakeClient.js';
 
@@ -307,6 +307,12 @@ describe('[150 FR-1] many case keys resolved in one request', () => {
         expect(seen.some((r) => r.path.includes('/by-key/'))).toBe(false);
         expect(view.added).toEqual(['K-2', 'K-3']);
         expect(view.notFound).toEqual(['K-99']);
+    });
+
+    it('[150 FR-1] a key the server returns that was not asked for is ignored, never added to a cycle', async () => {
+        const { client } = fakeWriteClient({}, { [BYKEYS]: ok({ found: [{ key: 'K-2', id: 'id-2' }, { key: 'K-77', id: 'id-77' }], notFound: [] }) }, NEW);
+        const resolved = await resolveCaseKeys(client, 'p1', ['K-2']);
+        expect(resolved).toEqual({ ids: new Map([['K-2', 'id-2']]), notFound: [] });
     });
 
     it('[150 FR-1] AC-1.2 on an older QC-Link the per-key path is used and the batch route is never called', async () => {

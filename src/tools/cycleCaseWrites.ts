@@ -43,9 +43,11 @@ export const resolveCaseKeys = async (
             const body = (unwrap<unknown>(answer.data) ?? {}) as Record<string, unknown>;
             // A 200 without the two lists is a protocol fault, never "nothing was found" (hard rule 5).
             if (!Array.isArray(body.found) || !Array.isArray(body.notFound)) return refusal(malformedResponse('a list of found and not-found case keys'));
+            // Only keys that were asked for count: a key the server volunteers must never reach a cycle.
+            const asked = new Set(keys.slice(at, at + MAX_KEYS_WITH_BATCH_LOOKUP));
             for (const entry of body.found) {
                 const row = (entry ?? {}) as Record<string, unknown>;
-                if (typeof row.key === 'string' && typeof row.id === 'string') batchIds.set(row.key, row.id);
+                if (typeof row.key === 'string' && typeof row.id === 'string' && asked.has(row.key)) batchIds.set(row.key, row.id);
             }
         }
         const batchMissing = keys.filter((key) => !batchIds.has(key));
