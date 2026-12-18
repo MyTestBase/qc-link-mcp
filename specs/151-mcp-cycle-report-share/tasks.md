@@ -34,7 +34,7 @@ QC-Link (Principle V, required before push) · `deploy` is a release here and is
 - [ ] **T1.4** Docs: README tool tables, CLAUDE.md counts, caps and registry tests — `FR-1`, `FR-3`
   - [x] spec · [x] impl · [x] unit · [~] integration (N/A: docs and counts only) · [x] bdd · [~] k6 (N/A: no HTTP surface of its own) · [~] e2e (N/A: no UI) · [x] live · [!] deploy (gate 9 not pursued, owner ruling 2026-11-04)
   - files: `README.md`, `CLAUDE.md`, `src/report.ts`, `src/tools/registry.test.ts`, `src/writeSurface.test.ts`, `src/readme.test.ts`
-  - evidence: unit: README tables, counts (22 read, 19 write, 41 in all) and the sharing section, CLAUDE.md counts, `readme.test.ts` and the registry caps; whole suite 905 passed. Its live gate closes with T1.3's walk (the same session read the README claims against the real tools).
+  - evidence: unit: README tables, counts (22 read, 19 write, 41 in all) and the sharing section, CLAUDE.md counts, `readme.test.ts` and the registry caps; whole suite 905 passed. Its live gate closes with T1.3's walk: the README's claims about both tools were read against the live answers in `live-walk-2026-12-18.md`.
 
 - [ ] **T1.V** Phase verification — full gate run, confirm FR-1 to FR-3 demonstrably met
   - evidence:

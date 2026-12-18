@@ -85,7 +85,9 @@ export const createCycleReportShare = defineWriteTool({
                 unknown
                     ? {
                           kind: created.failure.kind,
-                          message: `QC-Link did not confirm whether the link was made (${created.failure.kind}). A public link may have been created: check with list_cycle_report_shares before asking again, because each call makes a new link. Do not repeat this call until you have checked.`,
+                          // A 5xx message ends "try again later", which contradicts the advice below, so it is replaced; the
+                          // connection and unreadable-answer messages name the address to check and are kept.
+                          message: `${created.failure.kind === 'server_error' ? 'QC-Link answered with a server error and did not confirm whether the link was made.' : created.failure.message} A public link may have been created: check with list_cycle_report_shares before asking again, because each call makes a new link. Do not repeat this call until you have checked.`,
                       }
                     : created.failure
             );
